@@ -328,7 +328,7 @@ tr.row-new{animation:rowFlash 2.6s ease}
   <label>Tháng <select id="month"></select></label>
   <button id="reload" title="Tải lại dữ liệu mới nhất từ Google Sheet">↻ Tải lại</button>
   <div class="tabs" id="tabs">
-    <button data-t="add">➕ Nhập công việc mới</button>
+    <button data-t="add" class="hide">➕ Nhập công việc mới</button>
     <button data-t="list" class="on">📋 Danh sách &amp; Cập nhật</button>
   </div>
 </div>
@@ -346,7 +346,7 @@ tr.row-new{animation:rowFlash 2.6s ease}
   </div>
   <div id="alertBox" class="note hide"></div>
 
-  <!-- TAB 1: NHẬP CÔNG VIỆC MỚI -->
+  <!-- TAB 1: NHẬP CÔNG VIỆC MỚI (CHỈ ADMIN) -->
   <section id="add" class="hide">
     <div class="card">
       <h3>
@@ -669,10 +669,19 @@ const CURRENT_YEAR = new Date().getFullYear();
 const LOCAL_CACHE_KEY = "dongngac_input_cache_v3";
 const LOCAL_CACHE_TTL = 15 * 60 * 1000; // 15 phút
 
-/* ===== TÀI KHOẢN QUẢN TRỊ ADMIN (chỉ Admin mới thấy & dùng được nút Sửa / Xoá) ===== */
+/* ===== TÀI KHOẢN QUẢN TRỊ ADMIN (SHA-256 + salt, đồng bộ với claude.gs) ===== */
 const ADMIN_SESSION_KEY = "dongngac_admin_auth_v1";
-const ADMIN_USER = "hue";
-const ADMIN_PASS = "Ubnd";
+const AUTH_SALT = "dongngac_ubnd_2026_salt_v1:";
+const ADMIN_USER_HASH = "2b6988af29168816671de3fd2e388f2dc8ceeaab3acbed3d4f708e929e8e1ab5";
+const ADMIN_PASS_HASH = "574295855ff8761a67fc4971e6f78c6d15e4ce6fd8368a8414e1673799a78eb7";
+
+async function sha256Hex(str) {
+  const buf = new TextEncoder().encode(str);
+  const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(hashBuf))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 let isAdmin = false;
 try { isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === "1"; } catch (e) {}
@@ -737,16 +746,20 @@ function hasCompletionEvidence({ kq, doc, docUrl, hasNewFile }) {
 /* ==================== QUẢN LÝ ĐĂNG NHẬP ADMIN ==================== */
 function updateAuthUI() {
   const btn = el("btnAuth");
-  if (!btn) return;
-  if (isAdmin) {
-    btn.classList.add("is-admin");
-    btn.innerHTML = "👤 Admin · Đăng xuất";
-    btn.title = "Đang đăng nhập quyền Admin – Bấm để đăng xuất";
-  } else {
-    btn.classList.remove("is-admin");
-    btn.innerHTML = "🔒 Đăng nhập Admin";
-    btn.title = "Đăng nhập tài khoản quản trị để Sửa / Xoá";
+  if (btn) {
+    if (isAdmin) {
+      btn.classList.add("is-admin");
+      btn.innerHTML = "👤 Admin · Đăng xuất";
+      btn.title = "Đang đăng nhập quyền Admin – Bấm để đăng xuất";
+    } else {
+      btn.classList.remove("is-admin");
+      btn.innerHTML = "🔒 Đăng nhập Admin";
+      btn.title = "Đăng nhập tài khoản quản trị để Thêm / Sửa / Xoá";
+    }
   }
+  const addTabBtn = document.querySelector('#tabs button[data-t="add"]');
+  if (addTabBtn) addTabBtn.classList.toggle("hide", !isAdmin);
+  if (!isAdmin && !el("add").classList.contains("hide")) switchTab("list");
 }
 
 function openLogin() {
@@ -776,19 +789,28 @@ el("closeLoginModal").onclick = closeLogin;
 el("btnCancelLogin").onclick = closeLogin;
 el("loginModal").onclick = e => { if (e.target === el("loginModal")) closeLogin(); };
 
-el("loginForm").onsubmit = e => {
+el("loginForm").onsubmit = async e => {
   e.preventDefault();
   const u = el("loginUser").value.trim();
   const p = el("loginPass").value;
-  if (u === ADMIN_USER && p === ADMIN_PASS) {
-    isAdmin = true;
-    try { sessionStorage.setItem(ADMIN_SESSION_KEY, "1"); } catch (err) {}
-    updateAuthUI();
-    renderList();
-    closeLogin();
-    toast("Đăng nhập Admin thành công ✓", "ok");
-  } else {
-    el("loginErr").textContent = "Sai tài khoản hoặc mật khẩu. Vui lòng thử lại.";
+  try {
+    const [uHash, pHash] = await Promise.all([
+      sha256Hex(AUTH_SALT + u),
+      sha256Hex(AUTH_SALT + p)
+    ]);
+    if (uHash === ADMIN_USER_HASH && pHash === ADMIN_PASS_HASH) {
+      isAdmin = true;
+      try { sessionStorage.setItem(ADMIN_SESSION_KEY, "1"); } catch (err) {}
+      updateAuthUI();
+      renderList();
+      closeLogin();
+      toast("Đăng nhập Admin thành công ✓", "ok");
+    } else {
+      el("loginErr").textContent = "Sai tài khoản hoặc mật khẩu. Vui lòng thử lại.";
+      el("loginErr").classList.remove("hide");
+    }
+  } catch (err) {
+    el("loginErr").textContent = "Trình duyệt không hỗ trợ mã hoá hoặc chưa mở qua HTTPS.";
     el("loginErr").classList.remove("hide");
   }
 };
@@ -889,6 +911,11 @@ function hideLoading() {
 
 /* ==================== CHUYỂN TAB ==================== */
 function switchTab(tabCode) {
+  if (tabCode === "add" && !isAdmin) {
+    toast("Chỉ tài khoản Admin mới có quyền thêm công việc!", "info");
+    openLogin();
+    return;
+  }
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tabCode));
   ["add", "list"].forEach(id => el(id).classList.toggle("hide", id !== tabCode));
   if (tabCode === "list") closeVnCal();
@@ -1224,6 +1251,9 @@ async function fetchRows(force = false, silent = false) {
 }
 
 async function postAction(payload) {
+  if (isAdmin) {
+    payload.adminAuth = { u: ADMIN_USER_HASH, p: ADMIN_PASS_HASH };
+  }
   const res = await fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1416,9 +1446,14 @@ el("btnClearFile").onclick = () => {
   el("f_file").onchange();
 };
 
-/* ==================== LƯU CÔNG VIỆC MỚI → CHUYỂN VỀ DANH SÁCH PHÒNG ĐÓ ==================== */
+/* ==================== LƯU CÔNG VIỆC MỚI (CHỈ ADMIN) ==================== */
 el("addForm").onsubmit = async e => {
   e.preventDefault();
+  if (!isAdmin) {
+    toast("Chỉ tài khoản Admin mới có quyền thêm công việc!", "info");
+    openLogin();
+    return;
+  }
   const ngRaw = el("f_ng").value.trim();
   const dueRaw = el("f_due").value.trim();
   const ngParsed = ngRaw ? parseVnDate(ngRaw) : null;
@@ -1527,7 +1562,7 @@ el("btnReset").onclick = () => {
 el("btnCloseAddTop").onclick = () => switchTab("list");
 el("btnCloseAddBot").onclick = () => switchTab("list");
 
-/* ==================== ĐỔI TRẠNG THÁI NHANH (BẮT BUỘC BỔ SUNG KQ/VĂN BẢN KHI HOÀN THÀNH) ==================== */
+/* ==================== ĐỔI TRẠNG THÁI NHANH ==================== */
 async function quickStatus(sel) {
   const dept = sel.dataset.dept;
   const row = +sel.dataset.row;
@@ -1560,7 +1595,7 @@ async function quickStatus(sel) {
   }
 }
 
-/* ==================== MODAL CẬP NHẬT KẾT QUẢ (BỎ "LÝ DO CHƯA HOÀN THÀNH") ==================== */
+/* ==================== MODAL CẬP NHẬT KẾT QUẢ ==================== */
 function openResult(dept, row, forcedSt) {
   const item = ROWS.find(x => x.d === dept && x.r === row);
   if (!item) return;
@@ -1616,7 +1651,6 @@ el("resultForm").onsubmit = async e => {
     const lyKeep = item ? (item.ly || "") : "";
     let res;
     if (filePayload || (item && doc !== cleanDocText(item.doc))) {
-      // Dùng action "update" để đồng bộ cả Văn bản (cột H) và tệp đính kèm Drive
       res = await postAction({
         action: "update",
         dept, row,
