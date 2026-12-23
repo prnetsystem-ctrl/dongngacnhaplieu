@@ -14,8 +14,11 @@ body{margin:0;display:flex;flex-direction:column;min-height:100vh;font:14px/1.45
 header{background:#1e4fa3;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 header h1{margin:0;font-size:18px}
 header p{margin:2px 0 0;opacity:.85;font-size:12px}
-header a.lnk{color:#fff;text-decoration:none;font-size:12px;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.28)}
-header a.lnk:hover{background:rgba(255,255,255,.26)}
+.hd-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header a.lnk, header button.auth-btn{color:#fff;text-decoration:none;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.28);display:inline-flex;align-items:center;gap:5px;transition:all .15s ease;line-height:1.35}
+header a.lnk:hover, header button.auth-btn:hover{background:rgba(255,255,255,.26)}
+header button.auth-btn.is-admin{background:#e6f6ec;color:#14532d;border-color:#9ad9b4}
+header button.auth-btn.is-admin:hover{background:#d0f0dc}
 
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:1000;box-shadow:0 2px 4px rgba(0,0,0,.05)}
 select,input,textarea,button{padding:6px 10px;border:1px solid var(--bd2);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
@@ -118,7 +121,7 @@ button{cursor:pointer}
   .btn-close-form:hover{background:rgba(214,69,61,.28)}
 }
 
-/* 2 nút Tab phong cách pastel nhẹ: Nhập công việc mới (đỏ pastel), Danh sách & Cập nhật (xanh pastel) */
+/* 2 nút Tab phong cách pastel nhẹ */
 .tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 .tabs button{font-weight:600;padding:7px 14px;border-radius:8px;transition:all .15s ease}
 .tabs button[data-t="add"]{background:#fdf0ef;color:#c93b33;border-color:#f6d0cd}
@@ -172,6 +175,12 @@ main{flex:1;width:100%;padding:14px 20px 68px;max-width:1280px;margin:0 auto;pos
 .fg label b.req{color:var(--nd);font-weight:700}
 .fg input,.fg select,.fg textarea{width:100%}
 .fg .auto-hint{font-size:11px;font-weight:500;color:var(--pr);margin-left:4px}
+
+/* Nút/cảnh báo nhỏ cho yêu cầu bắt buộc khi hoàn thành */
+.req-note{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:12.5px;background:#fff7e0;color:#7a4b00;border:1px solid #f3d68b}
+@media (prefers-color-scheme:dark){
+  .req-note{background:rgba(245,158,11,.14);color:#fde68a;border-color:rgba(251,191,36,.35)}
+}
 
 /* Ô chọn ngày tiếng Việt (dd/mm/yyyy) */
 .dp-wrap{position:relative;display:flex;align-items:center;width:100%}
@@ -284,10 +293,11 @@ tr.row-new{animation:rowFlash 2.6s ease}
   main{padding-bottom:76px}
 }
 
-/* Modal chỉnh sửa & cập nhật kết quả */
+/* Modal chỉnh sửa, cập nhật kết quả & đăng nhập admin */
 .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:2000;padding:16px}
 .modal{background:var(--card);border:1px solid var(--bd);border-radius:12px;max-width:860px;width:100%;max-height:90vh;overflow-y:auto;padding:18px 20px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
 .modal.sm{max-width:620px}
+.modal.xs{max-width:420px}
 .modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--bd)}
 .modal-hd h3{margin:0;font-size:16px}
 .task-preview{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:13px}
@@ -307,7 +317,10 @@ tr.row-new{animation:rowFlash 2.6s ease}
     <h1 id="pageTitle">Sổ theo dõi tiến độ công việc - UBND Phường Đông Ngạc 2026</h1>
     <p>Cập nhật nhanh chóng, thuận tiện và tăng tính bảo mật thông tin</p>
   </div>
-  <a class="lnk" href="https://dongngac.congviec.cloud" target="_blank" rel="noopener">↗ Mở trang Báo cáo tổng hợp</a>
+  <div class="hd-actions">
+    <a class="lnk" href="https://dongngac.congviec.cloud" target="_blank" rel="noopener">↗ Báo cáo tổng hợp</a>
+    <button type="button" id="btnAuth" class="auth-btn" title="Đăng nhập tài khoản quản trị">🔒 Đăng nhập Admin</button>
+  </div>
 </header>
 
 <div class="bar">
@@ -461,6 +474,33 @@ tr.row-new{animation:rowFlash 2.6s ease}
   <span class="cp-sym">&copy;</span> <span id="cpYear">2026</span> Bản quyền thuộc về <b>Văn phòng UBND Phường Đông Ngạc</b>
 </footer>
 
+<!-- MODAL ĐĂNG NHẬP ADMIN -->
+<div id="loginModal" class="modal-bg hide">
+  <div class="modal xs">
+    <div class="modal-hd">
+      <h3>🔐 Đăng nhập quản trị (Admin)</h3>
+      <button type="button" id="closeLoginModal" class="btn-sm">✕ Đóng</button>
+    </div>
+    <div id="loginErr" class="note err hide"></div>
+    <form id="loginForm">
+      <div class="fgrid" style="grid-template-columns:1fr">
+        <div class="fg">
+          <label>Tài khoản</label>
+          <input id="loginUser" type="text" required autocomplete="username" placeholder="Nhập tài khoản admin…">
+        </div>
+        <div class="fg">
+          <label>Mật khẩu</label>
+          <input id="loginPass" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu…">
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-save" style="min-width:130px">Đăng nhập</button>
+        <button type="button" id="btnCancelLogin" class="btn-reset-pastel">Hủy</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- MODAL CẬP NHẬT NHANH KẾT QUẢ -->
 <div id="resultModal" class="modal-bg hide">
   <div class="modal sm">
@@ -469,6 +509,7 @@ tr.row-new{animation:rowFlash 2.6s ease}
       <button type="button" id="closeResModal" class="btn-sm">✕ Đóng</button>
     </div>
     <div id="resPreview" class="task-preview"></div>
+    <div id="resReqNote" class="req-note hide">Khi chuyển sang <b>Hoàn thành</b> hoặc <b>Hoàn thành quá hạn</b>, vui lòng nhập <b>Tiến độ / Kết quả thực hiện</b> hoặc <b>Văn bản đã triển khai / tệp đính kèm</b>.</div>
     <form id="resultForm">
       <input type="hidden" id="r_dept">
       <input type="hidden" id="r_row">
@@ -481,13 +522,20 @@ tr.row-new{animation:rowFlash 2.6s ease}
           <label>Người thực hiện / Ghi chú <span class="col-tag">(Cột R)</span></label>
           <input id="r_gc" placeholder="Cán bộ thực hiện…">
         </div>
+        <div class="fg span2">
+          <label>Văn bản đã triển khai <span class="col-tag">(Cột H)</span></label>
+          <input id="r_doc" placeholder="Số văn bản / báo cáo đã triển khai…">
+        </div>
+        <div class="fg span2">
+          <label>📎 Tải văn bản triển khai</label>
+          <div class="file-box">
+            <input id="r_file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip,.rar">
+            <span id="r_fileInfo" class="file-hint">Tùy chọn</span>
+          </div>
+        </div>
         <div class="fg full">
           <label>Tiến độ / Kết quả thực hiện <span class="col-tag">(Cột O)</span></label>
           <textarea id="r_kq" placeholder="Nhập kết quả đã hoàn thành hoặc tiến độ xử lý mới nhất…"></textarea>
-        </div>
-        <div class="fg full">
-          <label>Lý do chưa hoàn thành <span class="col-tag">(Cột Q)</span></label>
-          <textarea id="r_ly" placeholder="Ghi lý do nếu chưa hoàn thành / quá hạn…"></textarea>
         </div>
       </div>
       <div class="actions">
@@ -498,7 +546,7 @@ tr.row-new{animation:rowFlash 2.6s ease}
   </div>
 </div>
 
-<!-- MODAL SỬA CHI TIẾT CÔNG VIỆC -->
+<!-- MODAL SỬA CHI TIẾT CÔNG VIỆC (CHỈ ADMIN) -->
 <div id="editModal" class="modal-bg hide">
   <div class="modal">
     <div class="modal-hd">
@@ -621,6 +669,14 @@ const CURRENT_YEAR = new Date().getFullYear();
 const LOCAL_CACHE_KEY = "dongngac_input_cache_v3";
 const LOCAL_CACHE_TTL = 15 * 60 * 1000; // 15 phút
 
+/* ===== TÀI KHOẢN QUẢN TRỊ ADMIN (chỉ Admin mới thấy & dùng được nút Sửa / Xoá) ===== */
+const ADMIN_SESSION_KEY = "dongngac_admin_auth_v1";
+const ADMIN_USER = "hue";
+const ADMIN_PASS = "Ubnd";
+
+let isAdmin = false;
+try { isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === "1"; } catch (e) {}
+
 const SAVE_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>';
 
 const TABS = [
@@ -652,7 +708,7 @@ const FLOW = [
 
 let ROWS = [];
 let RECENT = [];
-let dataVersion = 0; // Tránh background fetch ghi đè sau khi người dùng vừa thêm/sửa/xoá
+let dataVersion = 0;
 let lastNewKey = "";
 
 const el = id => document.getElementById(id);
@@ -661,6 +717,81 @@ const slug = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "
 const pad2 = n => String(n).padStart(2, "0");
 const weekFromDay = d => Math.min(5, Math.ceil(d / 7));
 const getCurrentWeek = () => weekFromDay(new Date().getDate());
+
+/* Kiểm tra điều kiện hoàn thành: bắt buộc có Tiến độ / Kết quả (Cột O) hoặc Văn bản đã triển khai / tệp đính kèm */
+function isCompleteStatus(st) {
+  return st === 0 || st === 1;
+}
+function cleanDocText(v) {
+  const t = String(v || "").trim();
+  return (t === "#ERROR!" || t === "#REF!" || t === "#VALUE!") ? "" : t;
+}
+function hasCompletionEvidence({ kq, doc, docUrl, hasNewFile }) {
+  if (String(kq || "").trim()) return true;
+  if (cleanDocText(doc)) return true;
+  if (String(docUrl || "").trim()) return true;
+  if (hasNewFile) return true;
+  return false;
+}
+
+/* ==================== QUẢN LÝ ĐĂNG NHẬP ADMIN ==================== */
+function updateAuthUI() {
+  const btn = el("btnAuth");
+  if (!btn) return;
+  if (isAdmin) {
+    btn.classList.add("is-admin");
+    btn.innerHTML = "👤 Admin · Đăng xuất";
+    btn.title = "Đang đăng nhập quyền Admin – Bấm để đăng xuất";
+  } else {
+    btn.classList.remove("is-admin");
+    btn.innerHTML = "🔒 Đăng nhập Admin";
+    btn.title = "Đăng nhập tài khoản quản trị để Sửa / Xoá";
+  }
+}
+
+function openLogin() {
+  el("loginErr").classList.add("hide");
+  el("loginUser").value = "";
+  el("loginPass").value = "";
+  el("loginModal").classList.remove("hide");
+  setTimeout(() => el("loginUser").focus(), 50);
+}
+function closeLogin() {
+  el("loginModal").classList.add("hide");
+}
+
+el("btnAuth").onclick = () => {
+  if (isAdmin) {
+    if (!confirm("Bạn muốn đăng xuất khỏi tài khoản Admin?")) return;
+    isAdmin = false;
+    try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
+    updateAuthUI();
+    renderList();
+    toast("Đã đăng xuất Admin", "info");
+  } else {
+    openLogin();
+  }
+};
+el("closeLoginModal").onclick = closeLogin;
+el("btnCancelLogin").onclick = closeLogin;
+el("loginModal").onclick = e => { if (e.target === el("loginModal")) closeLogin(); };
+
+el("loginForm").onsubmit = e => {
+  e.preventDefault();
+  const u = el("loginUser").value.trim();
+  const p = el("loginPass").value;
+  if (u === ADMIN_USER && p === ADMIN_PASS) {
+    isAdmin = true;
+    try { sessionStorage.setItem(ADMIN_SESSION_KEY, "1"); } catch (err) {}
+    updateAuthUI();
+    renderList();
+    closeLogin();
+    toast("Đăng nhập Admin thành công ✓", "ok");
+  } else {
+    el("loginErr").textContent = "Sai tài khoản hoặc mật khẩu. Vui lòng thử lại.";
+    el("loginErr").classList.remove("hide");
+  }
+};
 
 /* Xác định năm của bản ghi (ưu tiên Cột D `yr` -> Ngày giao Cột C `ng` -> Hạn Cột M `due`) */
 function parseYearFromStr(s) {
@@ -943,6 +1074,10 @@ document.addEventListener("keydown", e => {
     closeVnCal();
     return;
   }
+  if (!el("loginModal").classList.contains("hide")) {
+    closeLogin();
+    return;
+  }
   if (!el("resultModal").classList.contains("hide")) {
     closeResult();
     return;
@@ -986,7 +1121,7 @@ function toast(msg, type = "ok") {
   t.textContent = msg;
   t.className = "show " + type;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.className = ""; }, 3400);
+  toastTimer = setTimeout(() => { t.className = ""; }, 3600);
 }
 
 function showAlert(msg, type = "") {
@@ -1046,7 +1181,6 @@ function fillSelects() {
   el("f_wk").value = String(curW);
   el("f_st").value = "3";
 
-  // Khởi tạo nhãn + icon SVG cho các nút lưu pastel nổi bật
   setSaveBtnState(el("btnSubmit"), false, "Lưu công việc");
   setSaveBtnState(el("btnSaveRes"), false, "Lưu kết quả");
   setSaveBtnState(el("btnSaveEdit"), false, "Lưu thay đổi");
@@ -1106,9 +1240,8 @@ async function postAction(payload) {
 
 /* Cột Văn bản: hiển thị số văn bản ở trên (ẩn chuỗi lỗi cũ nếu có), chữ "Xem văn bản" ngay bên dưới nếu có file */
 function renderDocCell(x) {
-  const rawDoc = String(x.doc || "").trim();
-  const cleanDoc = (rawDoc === "#ERROR!" || rawDoc === "#REF!" || rawDoc === "#VALUE!") ? "" : rawDoc;
-  const numHtml = cleanDoc ? `<div class="doc-num">${esc(cleanDoc)}</div>` : "";
+  const cd = cleanDocText(x.doc);
+  const numHtml = cd ? `<div class="doc-num">${esc(cd)}</div>` : "";
   const linkHtml = x.docUrl
     ? `<a class="doc-view" href="${esc(x.docUrl)}" target="_blank" rel="noopener" title="Mở tệp văn bản trên Google Drive">📎 Xem văn bản</a>`
     : "";
@@ -1123,7 +1256,6 @@ function getFilteredList() {
   const s = el("fltSt").value;
   const q = el("q").value.trim().toLowerCase();
 
-  // Chỉ giữ dữ liệu của năm hiện tại theo thời gian thực (loại bỏ dữ liệu các năm trước)
   const base = ROWS.filter(x =>
     getRowYear(x) === CURRENT_YEAR &&
     (!m || x.m == m) &&
@@ -1158,10 +1290,6 @@ function exportListExcel() {
     "Hạn hoàn thành", "Trạng thái", "Tiến độ / Kết quả",
     "Lý do chưa hoàn thành", "Người thực hiện / Ghi chú"
   ];
-  const cleanDoc = v => {
-    const t = String(v || "").trim();
-    return (t === "#ERROR!" || t === "#REF!" || t === "#VALUE!") ? "" : t;
-  };
   const aoa = [
     header,
     ...rs.map((x, i) => [
@@ -1171,7 +1299,7 @@ function exportListExcel() {
       "Tháng " + x.m,
       "Tuần " + x.w,
       x.tx || "",
-      cleanDoc(x.doc),
+      cleanDocText(x.doc),
       x.docUrl || "",
       x.src || "",
       flowLabel(x.fl),
@@ -1221,6 +1349,10 @@ function renderList() {
     (rs.slice(0, 300).map(x => {
       const rKey = `${x.d}__${x.r}`;
       const cls = (lastNewKey && lastNewKey === rKey) ? ' class="row-new"' : "";
+      const adminBtns = isAdmin
+        ? `<button type="button" class="act-btn act-edt" onclick="openEdit('${esc(x.d)}', ${x.r})" title="Sửa thông tin">Sửa</button>
+           <button type="button" class="act-btn act-del" onclick="deleteRow('${esc(x.d)}', ${x.r}, this)" title="Xóa công việc">Xoá</button>`
+        : "";
       return `
       <tr data-key="${esc(rKey)}"${cls}>
         <td><b>${esc(x.d)}</b></td>
@@ -1238,8 +1370,7 @@ function renderList() {
         <td class="c">
           <div class="act-cell">
             <button type="button" class="act-btn act-upd" onclick="openResult('${esc(x.d)}', ${x.r})" title="Cập nhật kết quả & tiến độ">Cập nhật</button>
-            <button type="button" class="act-btn act-edt" onclick="openEdit('${esc(x.d)}', ${x.r})" title="Sửa thông tin">Sửa</button>
-            <button type="button" class="act-btn act-del" onclick="deleteRow('${esc(x.d)}', ${x.r}, this)" title="Xóa công việc">Xoá</button>
+            ${adminBtns}
           </div>
         </td>
       </tr>`;
@@ -1295,6 +1426,17 @@ el("addForm").onsubmit = async e => {
   if (ngRaw && !ngParsed) { showAlert(`Ngày giao chưa đúng định dạng ngày/tháng/năm (VD: 23/12/${CURRENT_YEAR}).`, "err"); el("f_ng").focus(); return; }
   if (dueRaw && !dueParsed) { showAlert(`Hạn hoàn thành chưa đúng định dạng ngày/tháng/năm (VD: 31/12/${CURRENT_YEAR}).`, "err"); el("f_due").focus(); return; }
 
+  const st = +el("f_st").value;
+  const doc = el("f_doc").value.trim();
+  const kq = el("f_kq").value.trim();
+  const hasNewFile = !!(el("f_file").files && el("f_file").files[0]);
+
+  if (isCompleteStatus(st) && !hasCompletionEvidence({ kq, doc, hasNewFile })) {
+    showAlert("Khi chọn trạng thái Hoàn thành, bắt buộc nhập Tiến độ / Kết quả thực hiện hoặc Văn bản đã triển khai / tệp đính kèm.", "err");
+    el("f_kq").focus();
+    return;
+  }
+
   const btn = el("btnSubmit");
   setSaveBtnState(btn, true, "Đang lưu công việc…");
   showAlert("");
@@ -1303,14 +1445,11 @@ el("addForm").onsubmit = async e => {
   const ng = ngParsed ? ngParsed.formatted : "";
   const m = +el("f_mo").value;
   const w = +el("f_wk").value;
-  const st = +el("f_st").value;
   const tx = el("f_tx").value.trim();
-  const doc = el("f_doc").value.trim();
   const src = el("f_src").value;
   const flow = el("f_flow").value;
   const lead = el("f_lead").value.trim();
   const due = dueParsed ? dueParsed.formatted : "";
-  const kq = el("f_kq").value.trim();
   const ly = el("f_ly").value.trim();
   const gc = el("f_gc").value.trim();
   const yr = (ngParsed && ngParsed.year) || (dueParsed && dueParsed.year) || CURRENT_YEAR;
@@ -1339,7 +1478,6 @@ el("addForm").onsubmit = async e => {
     saveLocalCache(ROWS);
     populateLeadSuggestions();
 
-    // Làm sạch form nhập liệu cho lần tiếp theo
     el("f_tx").value = "";
     el("f_doc").value = "";
     el("f_kq").value = "";
@@ -1347,7 +1485,6 @@ el("addForm").onsubmit = async e => {
     el("f_file").value = "";
     el("f_file").onchange();
 
-    // Đặt bộ lọc về đúng phòng ban & tháng vừa lưu để quay về danh sách công việc của phòng đó
     el("dept").value = dept;
     if (el("month").value !== "" && +el("month").value !== m) {
       el("month").value = String(m);
@@ -1390,12 +1527,20 @@ el("btnReset").onclick = () => {
 el("btnCloseAddTop").onclick = () => switchTab("list");
 el("btnCloseAddBot").onclick = () => switchTab("list");
 
+/* ==================== ĐỔI TRẠNG THÁI NHANH (BẮT BUỘC BỔ SUNG KQ/VĂN BẢN KHI HOÀN THÀNH) ==================== */
 async function quickStatus(sel) {
   const dept = sel.dataset.dept;
   const row = +sel.dataset.row;
   const newSt = +sel.value;
   const item = ROWS.find(x => x.d === dept && x.r === row);
   const oldSt = item ? item.st : 0;
+
+  if (isCompleteStatus(newSt) && item && !hasCompletionEvidence({ kq: item.kq, doc: item.doc, docUrl: item.docUrl, hasNewFile: false })) {
+    sel.value = String(oldSt);
+    openResult(dept, row, newSt);
+    toast("Vui lòng nhập Tiến độ/Kết quả hoặc Văn bản triển khai trước khi Hoàn thành!", "info");
+    return;
+  }
 
   sel.disabled = true;
   try {
@@ -1415,19 +1560,29 @@ async function quickStatus(sel) {
   }
 }
 
-function openResult(dept, row) {
+/* ==================== MODAL CẬP NHẬT KẾT QUẢ (BỎ "LÝ DO CHƯA HOÀN THÀNH") ==================== */
+function openResult(dept, row, forcedSt) {
   const item = ROWS.find(x => x.d === dept && x.r === row);
   if (!item) return;
   el("resTitle").textContent = `Cập nhật kết quả – ${dept}`;
   el("resPreview").innerHTML = `<b>T${item.m}/Tuần ${item.w}:</b> ${esc(item.tx)}${item.ng ? `<br><span style="color:var(--mu)">Ngày giao: ${esc(item.ng)}</span>` : ""}${item.due ? ` · <span style="color:var(--mu)">Hạn: ${esc(item.due)}</span>` : ""}`;
   el("r_dept").value = dept;
   el("r_row").value = row;
-  el("r_st").value = item.st;
+  el("r_st").value = (forcedSt !== undefined) ? String(forcedSt) : String(item.st);
+  el("r_doc").value = cleanDocText(item.doc);
+  el("r_file").value = "";
+  el("r_fileInfo").textContent = item.docUrl ? "Có tệp" : "Tùy chọn";
   el("r_kq").value = item.kq || "";
-  el("r_ly").value = item.ly || "";
   el("r_gc").value = item.gc || "";
+  toggleResReqNote();
   el("resultModal").classList.remove("hide");
 }
+function toggleResReqNote() {
+  const st = +el("r_st").value;
+  el("resReqNote").classList.toggle("hide", !isCompleteStatus(st));
+}
+el("r_st").onchange = toggleResReqNote;
+
 function closeResult() { el("resultModal").classList.add("hide"); }
 el("closeResModal").onclick = closeResult;
 el("btnCancelRes").onclick = closeResult;
@@ -1435,26 +1590,69 @@ el("resultModal").onclick = e => { if (e.target === el("resultModal")) closeResu
 
 el("resultForm").onsubmit = async e => {
   e.preventDefault();
-  const btn = el("btnSaveRes");
-  setSaveBtnState(btn, true, "Đang lưu kết quả…");
-
   const dept = el("r_dept").value;
   const row = +el("r_row").value;
   const st = +el("r_st").value;
   const kq = el("r_kq").value.trim();
-  const ly = el("r_ly").value.trim();
   const gc = el("r_gc").value.trim();
+  const doc = el("r_doc").value.trim();
+  const hasNewFile = !!(el("r_file").files && el("r_file").files[0]);
+  const item = ROWS.find(x => x.d === dept && x.r === row);
+
+  if (isCompleteStatus(st) && !hasCompletionEvidence({ kq, doc, docUrl: item && item.docUrl, hasNewFile })) {
+    toast("Cần nhập Tiến độ / Kết quả hoặc Văn bản đã triển khai để Hoàn thành!", "err");
+    el("resReqNote").classList.remove("hide");
+    el("r_kq").focus();
+    return;
+  }
+
+  const btn = el("btnSaveRes");
+  setSaveBtnState(btn, true, "Đang lưu kết quả…");
 
   try {
-    await postAction({
-      action: "result",
-      dept, row,
-      stText: ST[st][0],
-      kq, ly, gc
-    });
+    const filePayload = await readFileAsPayload(el("r_file"));
+    if (filePayload) setSaveBtnState(btn, true, "Đang tải văn bản & lưu…");
+
+    const lyKeep = item ? (item.ly || "") : "";
+    let res;
+    if (filePayload || (item && doc !== cleanDocText(item.doc))) {
+      // Dùng action "update" để đồng bộ cả Văn bản (cột H) và tệp đính kèm Drive
+      res = await postAction({
+        action: "update",
+        dept, row,
+        ng: item ? (item.ng || "") : "",
+        m: item ? item.m : (+el("month").value || 1),
+        w: item ? item.w : 1,
+        stText: ST[st][0],
+        tx: item ? (item.tx || "") : "",
+        doc,
+        src: item ? (item.src || "") : "",
+        flow: item ? flowLabel(item.fl) : "Công văn",
+        lead: item ? (item.lead || "") : "",
+        due: item ? (item.due || "") : "",
+        kq,
+        ly: lyKeep,
+        gc,
+        file: filePayload
+      });
+    } else {
+      res = await postAction({
+        action: "result",
+        dept, row,
+        stText: ST[st][0],
+        kq,
+        ly: lyKeep,
+        gc
+      });
+    }
     dataVersion++;
-    const item = ROWS.find(x => x.d === dept && x.r === row);
-    if (item) Object.assign(item, { st, kq, ly, gc });
+    if (item) {
+      Object.assign(item, {
+        st, kq, gc,
+        doc: doc || (res && res.fileName) || item.doc || "",
+        docUrl: (res && res.fileUrl) || item.docUrl || ""
+      });
+    }
     saveLocalCache(ROWS);
     el("dept").value = dept;
     el("f_dept").value = dept;
@@ -1471,11 +1669,15 @@ el("resultForm").onsubmit = async e => {
   }
 };
 
+/* ==================== MODAL SỬA CHI TIẾT (CHỈ ADMIN) ==================== */
 function openEdit(dept, row) {
+  if (!isAdmin) {
+    toast("Bạn cần đăng nhập Admin để Sửa công việc!", "info");
+    openLogin();
+    return;
+  }
   const item = ROWS.find(x => x.d === dept && x.r === row);
   if (!item) return;
-  const rawDoc = String(item.doc || "").trim();
-  const cleanDoc = (rawDoc === "#ERROR!" || rawDoc === "#REF!" || rawDoc === "#VALUE!") ? "" : rawDoc;
   el("editTitle").textContent = `Sửa thông tin công việc – ${dept}`;
   el("e_dept_orig").value = dept;
   el("e_row").value = row;
@@ -1485,7 +1687,7 @@ function openEdit(dept, row) {
   el("e_wk").value = item.w;
   el("e_st").value = item.st;
   el("e_tx").value = item.tx || "";
-  el("e_doc").value = cleanDoc;
+  el("e_doc").value = cleanDocText(item.doc);
   el("e_src").value = SRC.includes(item.src) ? item.src : "Các đơn vị khác";
   el("e_flow").value = flowLabel(item.fl);
   el("e_lead").value = item.lead || "";
@@ -1504,6 +1706,7 @@ el("editModal").onclick = e => { if (e.target === el("editModal")) closeEdit(); 
 
 el("editForm").onsubmit = async e => {
   e.preventDefault();
+  if (!isAdmin) { openLogin(); return; }
   const ngRaw = el("e_ng").value.trim();
   const dueRaw = el("e_due").value.trim();
   const ngParsed = ngRaw ? parseVnDate(ngRaw) : null;
@@ -1511,22 +1714,31 @@ el("editForm").onsubmit = async e => {
   if (ngRaw && !ngParsed) { showAlert(`Ngày giao chưa đúng định dạng ngày/tháng/năm (VD: 23/12/${CURRENT_YEAR}).`, "err"); el("e_ng").focus(); return; }
   if (dueRaw && !dueParsed) { showAlert(`Hạn hoàn thành chưa đúng định dạng ngày/tháng/năm (VD: 31/12/${CURRENT_YEAR}).`, "err"); el("e_due").focus(); return; }
 
+  const dept = el("e_dept_orig").value;
+  const row = +el("e_row").value;
+  const st = +el("e_st").value;
+  const doc = el("e_doc").value.trim();
+  const kq = el("e_kq").value.trim();
+  const hasNewFile = !!(el("e_file").files && el("e_file").files[0]);
+  const item = ROWS.find(x => x.d === dept && x.r === row);
+
+  if (isCompleteStatus(st) && !hasCompletionEvidence({ kq, doc, docUrl: item && item.docUrl, hasNewFile })) {
+    toast("Khi chọn Hoàn thành, bắt buộc nhập Tiến độ / Kết quả hoặc Văn bản đã triển khai!", "err");
+    el("e_kq").focus();
+    return;
+  }
+
   const btn = el("btnSaveEdit");
   setSaveBtnState(btn, true, "Đang lưu thay đổi…");
 
-  const dept = el("e_dept_orig").value;
-  const row = +el("e_row").value;
   const ng = ngParsed ? ngParsed.formatted : "";
   const m = +el("e_mo").value;
   const w = +el("e_wk").value;
-  const st = +el("e_st").value;
   const tx = el("e_tx").value.trim();
-  const doc = el("e_doc").value.trim();
   const src = el("e_src").value;
   const flow = el("e_flow").value;
   const lead = el("e_lead").value.trim();
   const due = dueParsed ? dueParsed.formatted : "";
-  const kq = el("e_kq").value.trim();
   const ly = el("e_ly").value.trim();
   const gc = el("e_gc").value.trim();
 
@@ -1542,7 +1754,6 @@ el("editForm").onsubmit = async e => {
       file: filePayload
     });
     dataVersion++;
-    const item = ROWS.find(x => x.d === dept && x.r === row);
     const updatedYr = (ngParsed && ngParsed.year) || (item && getRowYear(item)) || (dueParsed && dueParsed.year) || CURRENT_YEAR;
     if (item) {
       Object.assign(item, {
@@ -1569,8 +1780,13 @@ el("editForm").onsubmit = async e => {
   }
 };
 
-/* ==================== XOÁ CÔNG VIỆC (CẬP NHẬT TỨC THÌ, KHÔNG TẢI LẠI 10 TAB) ==================== */
+/* ==================== XOÁ CÔNG VIỆC (CHỈ ADMIN) ==================== */
 async function deleteRow(dept, row, btnEl) {
+  if (!isAdmin) {
+    toast("Bạn cần đăng nhập Admin để Xoá công việc!", "info");
+    openLogin();
+    return;
+  }
   const item = ROWS.find(x => x.d === dept && x.r === row);
   const preview = item ? item.tx.slice(0, 80) : "";
   if (!confirm(`Xác nhận XÓA công việc của "${dept}"?\n\n"${preview}"\n\nHành động này sẽ xóa trực tiếp dòng trên Google Sheet.`)) return;
@@ -1606,12 +1822,12 @@ async function deleteRow(dept, row, btnEl) {
 
 /* ==================== KHỞI TẠO & ĐỒNG BỘ ==================== */
 function init() {
-  // Cập nhật tiêu đề trang và năm bản quyền theo năm hiện tại (thời gian thực)
   const titleText = `Sổ theo dõi tiến độ công việc - UBND Phường Đông Ngạc ${CURRENT_YEAR}`;
   document.title = titleText;
   el("pageTitle").textContent = titleText;
   el("cpYear").textContent = String(CURRENT_YEAR);
 
+  updateAuthUI();
   fillSelects();
 
   el("dept").onchange = () => {
@@ -1635,10 +1851,8 @@ function init() {
     switchTab(t);
   };
 
-  // Mặc định mở tab Danh sách & Cập nhật
   switchTab("list");
 
-  // Nếu có cache trên trình duyệt thì hiển thị tức thì rồi đồng bộ ngầm
   const cached = readLocalCache();
   if (cached) {
     ROWS = cached;
