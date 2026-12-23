@@ -8,7 +8,8 @@
 :root{--bg:#f4f6fa;--card:#fff;--tx:#1d2433;--mu:#667085;--bd:#e3e8ef;--bd2:#cfd6e3;--pr:#1e4fa3;--ok:#2e9e5b;--late:#e08a00;--nd:#d6453d;--pe:#7a8599}
 @media (prefers-color-scheme:dark){:root{--bg:#12161f;--card:#1b2130;--tx:#e8ecf4;--mu:#97a1b5;--bd:#2c3446;--bd2:#3b465e;--pr:#6f9bf0}}
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;min-height:100vh;font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
 header{background:#1e4fa3;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 header h1{margin:0;font-size:18px}
 header p{margin:2px 0 0;opacity:.85;font-size:12px}
@@ -26,6 +27,19 @@ button{cursor:pointer}
 .btn-ok:hover{filter:brightness(1.06)}
 .btn-sm{padding:4px 8px;font-size:12px;border-radius:6px}
 
+/* Nút Lưu công việc & Xóa trắng form phong cách pastel nhẹ */
+.btn-save-pastel{background:#e6f6ec;color:#166534;border:1.5px solid #9ad9b4;font-weight:700;padding:8px 20px;border-radius:9px;letter-spacing:.01em;transition:all .15s ease;box-shadow:0 1px 3px rgba(22,101,52,.1)}
+.btn-save-pastel:hover:not(:disabled){background:#d0f0dc;border-color:#6cc490}
+.btn-save-pastel:disabled{opacity:.65;cursor:wait}
+.btn-reset-pastel{background:#f3f5f8;color:#475569;border:1px solid #d5dce6;font-weight:600;padding:8px 15px;border-radius:9px;transition:all .15s ease}
+.btn-reset-pastel:hover{background:#e8ecf2;color:#1e293b}
+@media (prefers-color-scheme:dark){
+  .btn-save-pastel{background:rgba(46,158,91,.22);color:#86efac;border-color:rgba(134,239,172,.42);box-shadow:none}
+  .btn-save-pastel:hover:not(:disabled){background:rgba(46,158,91,.34)}
+  .btn-reset-pastel{background:rgba(148,163,184,.14);color:#cbd5e1;border-color:rgba(148,163,184,.3)}
+  .btn-reset-pastel:hover{background:rgba(148,163,184,.24)}
+}
+
 /* 2 nút Tab phong cách pastel nhẹ: Nhập công việc mới (đỏ pastel), Danh sách & Cập nhật (xanh pastel) */
 .tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 .tabs button{font-weight:600;padding:7px 14px;border-radius:8px;transition:all .15s ease}
@@ -42,13 +56,17 @@ button{cursor:pointer}
   .tabs button[data-t="list"].on{background:rgba(111,155,240,.32);color:#d7e6ff;border-color:#6f9bf0}
 }
 
-main{padding:14px 20px;max-width:1280px;margin:auto;position:relative;min-height:65vh}
+main{flex:1;width:100%;padding:14px 20px;max-width:1280px;margin:0 auto;position:relative;min-height:60vh}
 
 #loadingOverlay{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:110px;z-index:999;text-align:center}
 .spinner{width:46px;height:46px;border:5px solid #e3e8ef;border-top:5px solid #1e4fa3;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:16px}
 @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
 #loadingOverlay h2{color:#0d47a1;margin:0 0 8px;font-size:17px;font-weight:600}
 #loadingOverlay p{color:#667085;margin:0;font-size:13px}
+@media (prefers-color-scheme:dark){
+  #loadingOverlay h2{color:#9cc0ff}
+  #loadingOverlay p{color:#97a1b5}
+}
 
 .status-bar{margin-bottom:12px;padding:8px 14px;background:#fff3e0;border-left:4px solid #ff9800;border-radius:4px;font-size:13px;color:#333;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .status-bar span.dot{color:#ff9800;font-size:16px;line-height:1}
@@ -134,6 +152,11 @@ td.c,th.c{text-align:center}
 #taskTbl th:nth-child(9),#taskTbl td:nth-child(9){width:12%;text-align:center}
 @media (max-width:980px){#taskTbl{min-width:960px}}
 
+/* Hiệu ứng hàng mới lưu & hàng đang xoá */
+tr.row-deleting{opacity:.42;pointer-events:none;background:#fdf2f2}
+tr.row-new{animation:rowFlash 2.6s ease}
+@keyframes rowFlash{0%{background:#d4f4e0}70%{background:#eefbf3}100%{background:transparent}}
+
 /* Nổi bật dòng KQ: ... */
 .kq-note{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:5px;font-size:11.5px;font-weight:600;color:#146c3a;background:#e8f7ee;border:1px solid #c2e8d1;line-height:1.35}
 @media (prefers-color-scheme:dark){
@@ -168,6 +191,11 @@ td.c,th.c{text-align:center}
 
 .hide{display:none !important}
 
+/* Footer bản quyền */
+.site-footer{margin-top:auto;padding:13px 20px;text-align:center;font-size:12.5px;color:var(--mu);background:var(--card);border-top:1px solid var(--bd)}
+.site-footer .cp-sym{font-size:13.5px;margin-right:3px;vertical-align:-.5px}
+.site-footer b{color:var(--tx);font-weight:600}
+
 /* Modal chỉnh sửa & cập nhật kết quả */
 .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:2000;padding:16px}
 .modal{background:var(--card);border:1px solid var(--bd);border-radius:12px;max-width:860px;width:100%;max-height:90vh;overflow-y:auto;padding:18px 20px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
@@ -181,6 +209,7 @@ td.c,th.c{text-align:center}
 #toast.show{opacity:1;transform:translateY(0)}
 #toast.ok{background:var(--ok)}
 #toast.err{background:var(--nd)}
+#toast.info{background:var(--pr)}
 </style>
 </head>
 <body>
@@ -206,8 +235,8 @@ td.c,th.c{text-align:center}
 <main>
   <div id="loadingOverlay">
     <div class="spinner"></div>
-    <h2>Đang kết nối dữ liệu từ Google Sheet…</h2>
-    <p>Vui lòng đợi vài giây</p>
+    <h2 id="loadTitle">Đang tải dữ liệu công việc…</h2>
+    <p id="loadSub">Vui lòng đợi trong giây lát</p>
   </div>
 
   <div id="statusBar" class="status-bar hide">
@@ -310,8 +339,8 @@ td.c,th.c{text-align:center}
         </div>
 
         <div class="actions">
-          <button type="submit" id="btnSubmit" class="btn-pr">💾 Lưu công việc vào Sheet</button>
-          <button type="button" id="btnReset">↺ Xóa trắng form</button>
+          <button type="submit" id="btnSubmit" class="btn-save-pastel">Lưu công việc</button>
+          <button type="button" id="btnReset" class="btn-reset-pastel">Xóa trắng form</button>
           <span id="submitHint" style="font-size:12px;color:var(--mu)"></span>
         </div>
       </form>
@@ -336,6 +365,10 @@ td.c,th.c{text-align:center}
     </div>
   </section>
 </main>
+
+<footer class="site-footer">
+  <span class="cp-sym">&copy;</span> 2026 Bản quyền thuộc về <b>Văn phòng UBND Phường Đông Ngạc</b>
+</footer>
 
 <!-- MODAL CẬP NHẬT NHANH KẾT QUẢ -->
 <div id="resultModal" class="modal-bg hide">
@@ -367,8 +400,8 @@ td.c,th.c{text-align:center}
         </div>
       </div>
       <div class="actions">
-        <button type="submit" id="btnSaveRes" class="btn-ok">Lưu kết quả</button>
-        <button type="button" id="btnCancelRes">Hủy</button>
+        <button type="submit" id="btnSaveRes" class="btn-save-pastel">Lưu kết quả</button>
+        <button type="button" id="btnCancelRes" class="btn-reset-pastel">Hủy</button>
       </div>
     </form>
   </div>
@@ -462,8 +495,8 @@ td.c,th.c{text-align:center}
       </div>
 
       <div class="actions">
-        <button type="submit" id="btnSaveEdit" class="btn-ok">Lưu thay đổi</button>
-        <button type="button" id="btnCancelEdit">Hủy</button>
+        <button type="submit" id="btnSaveEdit" class="btn-save-pastel">Lưu thay đổi</button>
+        <button type="button" id="btnCancelEdit" class="btn-reset-pastel">Hủy</button>
       </div>
     </form>
   </div>
@@ -493,6 +526,8 @@ td.c,th.c{text-align:center}
 const SHEET_ID = "1RvTSYb_6jv9vCVjSKv_NrQ3eBeX0cwpVy76eZhPeqlY";
 const API_URL  = "https://script.google.com/macros/s/AKfycbx2znqxcdguovjDAg8OLYjdO7lCNXbOqFjTOq8JnCzEQPfzfr88DEDZbb1MBDQePoneqg/exec";
 const MAX_FILE_MB = 15;
+const LOCAL_CACHE_KEY = "dongngac_input_cache_v2";
+const LOCAL_CACHE_TTL = 15 * 60 * 1000; // 15 phút
 
 const TABS = [
   ["VP HĐND-UBND", "1. VP HĐND-UBND"],
@@ -523,6 +558,9 @@ const FLOW = [
 
 let ROWS = [];
 let RECENT = [];
+let dataVersion = 0; // Tránh background fetch ghi đè sau khi người dùng vừa thêm/sửa/xoá
+let lastNewKey = "";
+
 const el = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pad2 = n => String(n).padStart(2, "0");
@@ -538,9 +576,7 @@ function todayVn() {
 function parseVnDate(str) {
   const s = String(str || "").trim();
   let m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
-  if (!m) {
-    m = /^(\d{2})(\d{2})(\d{4})$/.exec(s);
-  }
+  if (!m) m = /^(\d{2})(\d{2})(\d{4})$/.exec(s);
   if (!m) return null;
   const day = parseInt(m[1], 10);
   const month = parseInt(m[2], 10);
@@ -566,10 +602,44 @@ function flowCode(val) {
   return f ? f[0] : "CV";
 }
 
+/* ==================== BỘ NHỚ ĐỆM TRÌNH DUYỆT (localStorage) ==================== */
+function readLocalCache() {
+  try {
+    const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (!obj || !Array.isArray(obj.rows) || !obj.rows.length) return null;
+    if (Date.now() - (obj.ts || 0) > LOCAL_CACHE_TTL) return null;
+    return obj.rows;
+  } catch (e) { return null; }
+}
+function saveLocalCache(rows) {
+  try {
+    localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({ ts: Date.now(), rows }));
+  } catch (e) {}
+}
+
+/* ==================== HIỂN THỊ LOADING LINH HOẠT ==================== */
+function showLoading(title, sub = "Vui lòng đợi trong giây lát") {
+  el("loadTitle").textContent = title || "Đang tải dữ liệu công việc…";
+  el("loadSub").textContent = sub;
+  el("loadingOverlay").style.display = "flex";
+}
+function hideLoading() {
+  el("loadingOverlay").style.display = "none";
+}
+
+/* ==================== CHUYỂN TAB ==================== */
+function switchTab(tabCode) {
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tabCode));
+  ["add", "list"].forEach(id => el(id).classList.toggle("hide", id !== tabCode));
+  updateStatus();
+}
+
 /* ==================== LỊCH TIẾNG VIỆT (dd/mm/yyyy) ==================== */
 let activeDpInput = null;
 let calViewYear = new Date().getFullYear();
-let calViewMonth = new Date().getMonth(); // 0..11
+let calViewMonth = new Date().getMonth();
 
 (function initVnCalendar() {
   const calMo = el("calMo");
@@ -585,10 +655,7 @@ let calViewMonth = new Date().getMonth(); // 0..11
     if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
     renderCalGrid();
   };
-  calMo.onchange = () => {
-    calViewMonth = +calMo.value;
-    renderCalGrid();
-  };
+  calMo.onchange = () => { calViewMonth = +calMo.value; renderCalGrid(); };
   el("calYr").onchange = () => {
     const y = parseInt(el("calYr").value, 10);
     if (y >= 2020 && y <= 2035) { calViewYear = y; renderCalGrid(); }
@@ -613,15 +680,9 @@ let calViewMonth = new Date().getMonth(); // 0..11
     if (activeDpInput && (e.target === activeDpInput || e.target.closest('.dp-btn[data-for="' + activeDpInput.id + '"]'))) return;
     closeVnCal();
   });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") closeVnCal();
-  });
-  window.addEventListener("resize", () => {
-    if (activeDpInput && !el("vnCal").classList.contains("hide")) positionVnCal(activeDpInput);
-  });
-  window.addEventListener("scroll", () => {
-    if (activeDpInput && !el("vnCal").classList.contains("hide")) positionVnCal(activeDpInput);
-  }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeVnCal(); });
+  window.addEventListener("resize", () => { if (activeDpInput && !el("vnCal").classList.contains("hide")) positionVnCal(activeDpInput); });
+  window.addEventListener("scroll", () => { if (activeDpInput && !el("vnCal").classList.contains("hide")) positionVnCal(activeDpInput); }, true);
 
   document.querySelectorAll(".dp-in").forEach(inp => {
     inp.addEventListener("focus", () => openVnCal(inp));
@@ -648,11 +709,8 @@ let calViewMonth = new Date().getMonth(); // 0..11
       e.stopPropagation();
       const inp = el(btn.dataset.for);
       if (!inp) return;
-      if (activeDpInput === inp && !el("vnCal").classList.contains("hide")) {
-        closeVnCal();
-      } else {
-        openVnCal(inp);
-      }
+      if (activeDpInput === inp && !el("vnCal").classList.contains("hide")) closeVnCal();
+      else openVnCal(inp);
     });
   });
 })();
@@ -680,9 +738,7 @@ function positionVnCal(inp) {
   if (left + cw > window.innerWidth - 8) left = window.innerWidth - cw - 8;
   if (left < 8) left = 8;
   let top = r.bottom + 4;
-  if (top + ch > window.innerHeight - 8 && r.top - ch - 4 > 8) {
-    top = r.top - ch - 4;
-  }
+  if (top + ch > window.innerHeight - 8 && r.top - ch - 4 > 8) top = r.top - ch - 4;
   cal.style.left = left + "px";
   cal.style.top = top + "px";
 }
@@ -693,7 +749,6 @@ function renderCalGrid() {
   daysBox.innerHTML = "";
 
   const first = new Date(calViewYear, calViewMonth, 1);
-  // Monday = 0, ..., Sunday = 6
   const startOffset = (first.getDay() + 6) % 7;
   const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
   const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
@@ -734,7 +789,7 @@ function renderCalGrid() {
   }
 }
 
-/* Tự động cập nhật Tháng và Tuần khi nhập/chọn Ngày giao (vẫn sửa thủ công được) */
+/* Tự động cập nhật Tháng và Tuần khi nhập/chọn Ngày giao */
 function syncMonthWeekFromDate(dateStr, moSelId, wkSelId, showHint) {
   const p = parseVnDate(dateStr);
   if (!p) return;
@@ -784,7 +839,7 @@ function toast(msg, type = "ok") {
   t.textContent = msg;
   t.className = "show " + type;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.className = ""; }, 3600);
+  toastTimer = setTimeout(() => { t.className = ""; }, 3400);
 }
 
 function showAlert(msg, type = "") {
@@ -850,23 +905,36 @@ function populateLeadSuggestions() {
   el("leadList").innerHTML = leads.map(l => `<option value="${esc(l)}"></option>`).join("");
 }
 
-async function fetchRows(force = false) {
-  el("loadingOverlay").style.display = "flex";
-  showAlert("");
+/* ==================== TẢI DỮ LIỆU (CACHE + ĐỒNG BỘ NGẦM) ==================== */
+async function fetchRows(force = false, silent = false) {
+  const verAtStart = dataVersion;
+  if (!silent) {
+    showLoading(
+      force ? "Đang đồng bộ dữ liệu mới nhất…" : "Đang tải dữ liệu công việc…",
+      force ? "Đang làm mới từ Sổ theo dõi" : "Vui lòng đợi trong giây lát"
+    );
+    showAlert("");
+  }
   try {
     const url = force ? `${API_URL}?refresh=1` : API_URL;
     const res = await fetch(url);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const j = await res.json();
-    ROWS = Array.isArray(j.rows) ? j.rows : [];
-    populateLeadSuggestions();
-    renderList();
-    renderRecent();
-    updateStatus();
+    // Chỉ cập nhật khi không có thao tác thêm/sửa/xoá xảy ra trong lúc đang tải
+    if (verAtStart === dataVersion && Array.isArray(j.rows)) {
+      ROWS = j.rows;
+      saveLocalCache(ROWS);
+      populateLeadSuggestions();
+      renderList();
+      renderRecent();
+      updateStatus();
+    }
   } catch (err) {
-    showAlert("Không tải được dữ liệu từ Apps Script (" + err.message + "). Kiểm tra lại quyền truy cập Web App.", "err");
+    if (!silent) {
+      showAlert("Không tải được dữ liệu (" + err.message + "). Vui lòng kiểm tra kết nối mạng hoặc quyền truy cập Web App.", "err");
+    }
   } finally {
-    el("loadingOverlay").style.display = "none";
+    if (!silent) hideLoading();
   }
 }
 
@@ -885,7 +953,7 @@ async function postAction(payload) {
   return j;
 }
 
-/* Cột Văn bản: hiển thị số văn bản ở trên (ẩn chuỗi #ERROR! cũ nếu có), chữ "Xem văn bản" ngay bên dưới nếu có file */
+/* Cột Văn bản: hiển thị số văn bản ở trên (ẩn chuỗi lỗi cũ nếu có), chữ "Xem văn bản" ngay bên dưới nếu có file */
 function renderDocCell(x) {
   const rawDoc = String(x.doc || "").trim();
   const cleanDoc = (rawDoc === "#ERROR!" || rawDoc === "#REF!" || rawDoc === "#VALUE!") ? "" : rawDoc;
@@ -921,8 +989,11 @@ function renderList() {
 
   el("taskTbl").innerHTML =
     `<thead><tr><th>Phòng ban</th><th class="c">Tháng/Tuần</th><th>Nội dung / Nhiệm vụ</th><th>Văn bản</th><th>Lãnh đạo</th><th class="c">Ngày giao</th><th class="c">Hạn</th><th>Trạng thái</th><th class="c">Kết quả</th></tr></thead><tbody>` +
-    (rs.slice(0, 300).map(x => `
-      <tr>
+    (rs.slice(0, 300).map(x => {
+      const rKey = `${x.d}__${x.r}`;
+      const cls = (lastNewKey && lastNewKey === rKey) ? ' class="row-new"' : "";
+      return `
+      <tr data-key="${esc(rKey)}"${cls}>
         <td><b>${esc(x.d)}</b></td>
         <td class="c"><b>T${x.m}</b>/Tuần ${x.w}</td>
         <td>${esc(x.tx)}${x.kq ? `<div><span class="kq-note">KQ: ${esc(x.kq)}</span></div>` : ""}</td>
@@ -939,12 +1010,16 @@ function renderList() {
           <div class="act-cell">
             <button type="button" class="act-btn act-upd" onclick="openResult('${esc(x.d)}', ${x.r})" title="Cập nhật kết quả & tiến độ">Cập nhật</button>
             <button type="button" class="act-btn act-edt" onclick="openEdit('${esc(x.d)}', ${x.r})" title="Sửa thông tin">Sửa</button>
-            <button type="button" class="act-btn act-del" onclick="deleteRow('${esc(x.d)}', ${x.r})" title="Xóa công việc">Xoá</button>
+            <button type="button" class="act-btn act-del" onclick="deleteRow('${esc(x.d)}', ${x.r}, this)" title="Xóa công việc">Xoá</button>
           </div>
         </td>
-      </tr>
-    `).join("") || `<tr><td colspan="9" class="c" style="color:var(--mu);padding:18px">Chưa có công việc nào trong bộ lọc hiện tại</td></tr>`) +
+      </tr>`;
+    }).join("") || `<tr><td colspan="9" class="c" style="color:var(--mu);padding:18px">Chưa có công việc nào trong bộ lọc hiện tại</td></tr>`) +
     `</tbody>`;
+
+  if (lastNewKey) {
+    setTimeout(() => { lastNewKey = ""; }, 2800);
+  }
 }
 
 function renderRecent() {
@@ -981,6 +1056,7 @@ el("btnClearFile").onclick = () => {
   el("f_file").onchange();
 };
 
+/* ==================== LƯU CÔNG VIỆC MỚI → CHUYỂN VỀ DANH SÁCH PHÒNG ĐÓ ==================== */
 el("addForm").onsubmit = async e => {
   e.preventDefault();
   const ngRaw = el("f_ng").value.trim();
@@ -1011,7 +1087,7 @@ el("addForm").onsubmit = async e => {
 
   try {
     const filePayload = await readFileAsPayload(el("f_file"));
-    btn.textContent = filePayload ? "Đang tải văn bản & lưu…" : "Đang lưu vào Sheet…";
+    btn.textContent = filePayload ? "Đang tải văn bản & lưu…" : "Đang lưu công việc…";
 
     const res = await postAction({
       action: "add",
@@ -1021,6 +1097,7 @@ el("addForm").onsubmit = async e => {
       file: filePayload
     });
 
+    dataVersion++;
     const finalDoc = doc || res.fileName || "";
     const newItem = {
       r: res.row, d: dept, ng, m, w, st, tx,
@@ -1029,27 +1106,42 @@ el("addForm").onsubmit = async e => {
     };
     ROWS.push(newItem);
     RECENT.unshift(newItem);
-    renderRecent();
-    renderList();
+    saveLocalCache(ROWS);
     populateLeadSuggestions();
 
+    // Làm sạch form nhập liệu cho lần tiếp theo
     el("f_tx").value = "";
     el("f_doc").value = "";
     el("f_kq").value = "";
     el("f_ly").value = "";
     el("f_file").value = "";
     el("f_file").onchange();
-    el("f_tx").focus();
 
-    const extraMsg = res.fileName ? ` · Đã lưu file "${res.fileName}"` : "";
-    toast(`Đã lưu (${res.sheetName})${extraMsg} ✓`, "ok");
-    el("submitHint").textContent = `Vừa lưu thành công lúc ${new Date().toLocaleTimeString("vi-VN")}${extraMsg}`;
+    // Đặt bộ lọc về đúng phòng ban & tháng vừa lưu để quay về danh sách công việc của phòng đó
+    el("dept").value = dept;
+    if (el("month").value !== "" && +el("month").value !== m) {
+      el("month").value = String(m);
+    }
+    if (el("fltSt").value !== "" && +el("fltSt").value !== st) {
+      el("fltSt").value = "";
+    }
+    el("q").value = "";
+    lastNewKey = `${dept}__${res.row}`;
+
+    renderRecent();
+    renderList();
+    switchTab("list");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    const extraMsg = res.fileName ? ` · Đã lưu tệp "${res.fileName}"` : "";
+    toast(`Đã lưu công việc vào ${dept}${extraMsg} ✓`, "ok");
+    el("submitHint").textContent = `Vừa lưu lúc ${new Date().toLocaleTimeString("vi-VN")}${extraMsg}`;
   } catch (err) {
     showAlert(err.message, "err");
     toast("Lưu thất bại!", "err");
   } finally {
     btn.disabled = false;
-    btn.textContent = "💾 Lưu công việc vào Sheet";
+    btn.textContent = "Lưu công việc";
   }
 };
 
@@ -1072,7 +1164,9 @@ async function quickStatus(sel) {
   sel.disabled = true;
   try {
     await postAction({ action: "status", dept, row, stText: ST[newSt][0] });
+    dataVersion++;
     if (item) item.st = newSt;
+    saveLocalCache(ROWS);
     sel.className = "st-sel st-" + newSt;
     renderList();
     toast("Đã cập nhật trạng thái ✓", "ok");
@@ -1123,10 +1217,16 @@ el("resultForm").onsubmit = async e => {
       stText: ST[st][0],
       kq, ly, gc
     });
+    dataVersion++;
     const item = ROWS.find(x => x.d === dept && x.r === row);
     if (item) Object.assign(item, { st, kq, ly, gc });
+    saveLocalCache(ROWS);
+    el("dept").value = dept;
+    el("f_dept").value = dept;
+    lastNewKey = `${dept}__${row}`;
     renderList();
     closeResult();
+    switchTab("list");
     toast(`Đã cập nhật kết quả (${dept}) ✓`, "ok");
   } catch (err) {
     showAlert(err.message, "err");
@@ -1207,6 +1307,7 @@ el("editForm").onsubmit = async e => {
       tx, doc, src, flow, lead, due, kq, ly, gc,
       file: filePayload
     });
+    dataVersion++;
     const item = ROWS.find(x => x.d === dept && x.r === row);
     if (item) {
       Object.assign(item, {
@@ -1216,9 +1317,14 @@ el("editForm").onsubmit = async e => {
         src, fl: flowCode(flow), lead, due, kq, ly, gc
       });
     }
+    saveLocalCache(ROWS);
+    el("dept").value = dept;
+    el("f_dept").value = dept;
+    lastNewKey = `${dept}__${row}`;
     renderList();
     populateLeadSuggestions();
     closeEdit();
+    switchTab("list");
     toast(`Đã lưu thay đổi (${dept}) ✓`, "ok");
   } catch (err) {
     showAlert(err.message, "err");
@@ -1229,46 +1335,83 @@ el("editForm").onsubmit = async e => {
   }
 };
 
-async function deleteRow(dept, row) {
+/* ==================== XOÁ CÔNG VIỆC (CẬP NHẬT TỨC THÌ, KHÔNG TẢI LẠI 10 TAB) ==================== */
+async function deleteRow(dept, row, btnEl) {
   const item = ROWS.find(x => x.d === dept && x.r === row);
   const preview = item ? item.tx.slice(0, 80) : "";
   if (!confirm(`Xác nhận XÓA công việc của "${dept}"?\n\n"${preview}"\n\nHành động này sẽ xóa trực tiếp dòng trên Google Sheet.`)) return;
 
+  const tr = btnEl ? btnEl.closest("tr") : document.querySelector(`tr[data-key="${CSS.escape(dept + "__" + row)}"]`);
+  if (tr) tr.classList.add("row-deleting");
+  if (btnEl) btnEl.textContent = "Đang xoá…";
+  showAlert("");
+
   try {
     await postAction({ action: "delete", dept, row });
+    dataVersion++;
+
+    // Cập nhật ngay danh sách trong bộ nhớ & dịch chỉ số dòng phía dưới lên 1 (không cần gọi lại fetchRows!)
+    ROWS = ROWS.filter(x => !(x.d === dept && x.r === row));
+    ROWS.forEach(x => { if (x.d === dept && x.r > row) x.r--; });
+    RECENT = RECENT.filter(x => !(x.d === dept && x.r === row));
+    RECENT.forEach(x => { if (x.d === dept && x.r > row) x.r--; });
+    saveLocalCache(ROWS);
+
+    // Chuyển về danh sách công việc của đúng phòng đó
+    el("dept").value = dept;
+    el("f_dept").value = dept;
+    renderRecent();
+    renderList();
+    switchTab("list");
     toast(`Đã xóa công việc (${dept}) ✓`, "ok");
-    await fetchRows(true);
   } catch (err) {
+    if (tr) tr.classList.remove("row-deleting");
+    if (btnEl) btnEl.textContent = "Xoá";
     showAlert(err.message, "err");
     toast("Xóa thất bại!", "err");
   }
 }
 
-fillSelects();
+/* ==================== KHỞI TẠO & ĐỒNG BỘ ==================== */
+function init() {
+  fillSelects();
 
-el("dept").onchange = () => {
-  if (el("dept").value) el("f_dept").value = el("dept").value;
-  renderList();
-  updateStatus();
-};
-el("month").onchange = () => {
-  if (el("month").value) el("f_mo").value = el("month").value;
-  renderList();
-  updateStatus();
-};
-el("fltSt").onchange = renderList;
-el("q").oninput = renderList;
-el("reload").onclick = () => fetchRows(true);
+  el("dept").onchange = () => {
+    if (el("dept").value) el("f_dept").value = el("dept").value;
+    renderList();
+    updateStatus();
+  };
+  el("month").onchange = () => {
+    if (el("month").value) el("f_mo").value = el("month").value;
+    renderList();
+    updateStatus();
+  };
+  el("fltSt").onchange = renderList;
+  el("q").oninput = renderList;
+  el("reload").onclick = () => fetchRows(true, false);
 
-el("tabs").onclick = e => {
-  const t = e.target.dataset.t;
-  if (!t) return;
-  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b === e.target));
-  ["add", "list"].forEach(id => el(id).classList.toggle("hide", id !== t));
-  updateStatus();
-};
+  el("tabs").onclick = e => {
+    const t = e.target.dataset.t;
+    if (!t) return;
+    switchTab(t);
+  };
 
-fetchRows(false);
+  // Nếu có cache trên trình duyệt thì hiển thị tức thì (< 0.1s) rồi đồng bộ ngầm
+  const cached = readLocalCache();
+  if (cached) {
+    ROWS = cached;
+    populateLeadSuggestions();
+    renderList();
+    renderRecent();
+    updateStatus();
+    hideLoading();
+    fetchRows(false, true);
+  } else {
+    fetchRows(false, false);
+  }
+}
+
+init();
 </script>
 </body>
 </html>
