@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nhập liệu công việc – UBND Phường Đông Ngạc 2026</title>
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--tx:#1d2433;--mu:#667085;--bd:#e3e8ef;--pr:#1e4fa3;--ok:#2e9e5b;--late:#e08a00;--nd:#d6453d;--pe:#7a8599}
-@media (prefers-color-scheme:dark){:root{--bg:#12161f;--card:#1b2130;--tx:#e8ecf4;--mu:#97a1b5;--bd:#2c3446;--pr:#6f9bf0}}
+:root{--bg:#f4f6fa;--card:#fff;--tx:#1d2433;--mu:#667085;--bd:#e3e8ef;--bd2:#cfd6e3;--pr:#1e4fa3;--ok:#2e9e5b;--late:#e08a00;--nd:#d6453d;--pe:#7a8599}
+@media (prefers-color-scheme:dark){:root{--bg:#12161f;--card:#1b2130;--tx:#e8ecf4;--mu:#97a1b5;--bd:#2c3446;--bd2:#3b465e;--pr:#6f9bf0}}
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
 header{background:#1e4fa3;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
@@ -16,7 +16,8 @@ header a.lnk{color:#fff;text-decoration:none;font-size:12px;background:rgba(255,
 header a.lnk:hover{background:rgba(255,255,255,.26)}
 
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:1000;box-shadow:0 2px 4px rgba(0,0,0,.05)}
-select,input,textarea,button{padding:6px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+select,input,textarea,button{padding:6px 10px;border:1px solid var(--bd2);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 2px rgba(30,79,163,.12)}
 textarea{resize:vertical;min-height:58px;width:100%}
 button{cursor:pointer}
 .btn-pr{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
@@ -55,22 +56,54 @@ main{padding:14px 20px;max-width:1280px;margin:auto;position:relative;min-height
 .note.ok{background:#e6f6ec;color:#1d5c37;border-color:#b6e2c5}
 .note.err{background:#fdecec;color:#8a1c17;border-color:#f5bcbc}
 
-.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin-bottom:14px}
-.card h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:15.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--tx)}
 
-/* Bố cục form gọn gàng 4 cột */
-.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}
+/* Bố cục form gọn gàng 4 cột + chữ tiêu đề rõ nét */
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 12px}
 @media (max-width:900px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.fgrid{grid-template-columns:1fr}}
-.fg{display:flex;flex-direction:column;gap:4px}
+.fg{display:flex;flex-direction:column;gap:5px}
 .fg.full{grid-column:1 / -1}
 .fg.span2{grid-column:span 2}
 .fg.span3{grid-column:span 3}
 @media (max-width:900px){.fg.span3{grid-column:1 / -1}}
 @media (max-width:560px){.fg.span2,.fg.span3{grid-column:1 / -1}}
-.fg label{font-size:12px;font-weight:600;color:var(--mu)}
-.fg label b.req{color:var(--nd)}
+.fg label{font-size:13px;font-weight:700;color:var(--tx);line-height:1.3;letter-spacing:.01em}
+.fg label .col-tag{font-weight:600;color:var(--mu);font-size:11.5px;margin-left:2px}
+.fg label b.req{color:var(--nd);font-weight:700}
 .fg input,.fg select,.fg textarea{width:100%}
+.fg .auto-hint{font-size:11px;font-weight:500;color:var(--pr);margin-left:4px}
+
+/* Ô chọn ngày tiếng Việt (dd/mm/yyyy) */
+.dp-wrap{position:relative;display:flex;align-items:center;width:100%}
+.dp-wrap input.dp-in{padding-right:34px;font-variant-numeric:tabular-nums}
+.dp-btn{position:absolute;right:3px;top:50%;transform:translateY(-50%);border:0;background:transparent;padding:4px 6px;font-size:15px;line-height:1;border-radius:6px;color:var(--pr);cursor:pointer}
+.dp-btn:hover{background:var(--bg)}
+
+#vnCal{position:fixed;z-index:4000;width:276px;background:var(--card);border:1px solid var(--bd2);border-radius:12px;box-shadow:0 14px 36px rgba(15,23,42,.22);padding:10px;user-select:none}
+#vnCal .cal-hd{display:flex;align-items:center;gap:4px;margin-bottom:8px}
+#vnCal .cal-hd button{padding:3px 8px;font-size:15px;line-height:1.2;border-radius:6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-weight:700}
+#vnCal .cal-hd button:hover{border-color:var(--pr);color:var(--pr)}
+#vnCal .cal-hd select{flex:1;padding:3px 5px;font-size:12.5px;font-weight:600;border-radius:6px;min-width:0}
+#vnCal .cal-hd input.cal-yr{width:64px;padding:3px 5px;font-size:12.5px;font-weight:600;text-align:center;border-radius:6px}
+#vnCal .cal-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+#vnCal .cal-wk span{text-align:center;font-size:11.5px;font-weight:700;color:var(--mu);padding:3px 0}
+#vnCal .cal-wk span.we{color:var(--nd)}
+#vnCal .cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+#vnCal .cal-days button{border:1px solid transparent;background:transparent;padding:6px 0;font-size:12.5px;border-radius:7px;color:var(--tx);text-align:center;font-weight:500}
+#vnCal .cal-days button:hover{background:var(--bg);border-color:var(--bd)}
+#vnCal .cal-days button.out{color:var(--mu);opacity:.5}
+#vnCal .cal-days button.today{border-color:var(--pr);color:var(--pr);font-weight:700}
+#vnCal .cal-days button.sel{background:var(--pr);color:#fff;font-weight:700;border-color:var(--pr)}
+#vnCal .cal-ft{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:7px;border-top:1px solid var(--bd);gap:6px}
+#vnCal .cal-ft button{flex:1;padding:4px 8px;font-size:12px;font-weight:600;border-radius:6px}
+#vnCal .cal-ft .cal-today{background:#eef4ff;color:var(--pr);border-color:#ccddfb}
+#vnCal .cal-ft .cal-clear{background:#fdf0ef;color:#c93b33;border-color:#f6d0cd}
+@media (prefers-color-scheme:dark){
+  #vnCal .cal-ft .cal-today{background:rgba(111,155,240,.18);color:#9cc0ff;border-color:rgba(111,155,240,.35)}
+  #vnCal .cal-ft .cal-clear{background:rgba(214,69,61,.16);color:#ff9b94;border-color:rgba(214,69,61,.32)}
+}
 
 .file-box{display:flex;gap:6px;align-items:center;min-height:34px;padding:3px 8px;border:1px dashed var(--pr);border-radius:8px;background:var(--bg)}
 .file-box input[type="file"]{border:0;padding:0;background:transparent;font-size:12px;flex:1;min-width:0}
@@ -194,31 +227,34 @@ td.c,th.c{text-align:center}
         <div class="fgrid">
           <!-- Hàng 1: Thông tin thời gian & đơn vị -->
           <div class="fg">
-            <label>Phòng ban / Đơn vị (Tab Sheet) <b class="req">*</b></label>
+            <label>Phòng ban / Đơn vị <span class="col-tag">(Tab Sheet)</span> <b class="req">*</b></label>
             <select id="f_dept" required></select>
           </div>
           <div class="fg">
-            <label>Ngày giao (Cột D)</label>
-            <input id="f_ng" type="date">
+            <label>Ngày giao <span class="col-tag">(Cột C)</span></label>
+            <div class="dp-wrap">
+              <input id="f_ng" class="dp-in" type="text" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off">
+              <button type="button" class="dp-btn" data-for="f_ng" title="Chọn ngày">📅</button>
+            </div>
           </div>
           <div class="fg">
-            <label>Tháng (Cột E) <b class="req">*</b></label>
+            <label>Tháng <span class="col-tag">(Cột E)</span> <b class="req">*</b><span class="auto-hint" id="f_mo_hint"></span></label>
             <select id="f_mo" required></select>
           </div>
           <div class="fg">
-            <label>Tuần (Cột F) <b class="req">*</b></label>
+            <label>Tuần <span class="col-tag">(Cột F)</span> <b class="req">*</b><span class="auto-hint" id="f_wk_hint"></span></label>
             <select id="f_wk" required></select>
           </div>
 
           <!-- Hàng 2: Nội dung nhiệm vụ -->
           <div class="fg full">
-            <label>Nội dung / Nhiệm vụ được giao (Cột G) <b class="req">*</b></label>
+            <label>Nội dung / Nhiệm vụ được giao <span class="col-tag">(Cột G)</span> <b class="req">*</b></label>
             <textarea id="f_tx" required placeholder="Nhập nội dung nhiệm vụ cụ thể…"></textarea>
           </div>
 
           <!-- Hàng 3: Văn bản & Tải file đính kèm -->
           <div class="fg span2">
-            <label>Văn bản / Chỉ đạo (Cột H)</label>
+            <label>Văn bản / Chỉ đạo <span class="col-tag">(Cột H)</span></label>
             <input id="f_doc" placeholder="VD: Công văn số 123/UBND-VP ngày…">
           </div>
           <div class="fg span2">
@@ -232,40 +268,43 @@ td.c,th.c{text-align:center}
 
           <!-- Hàng 4: Nguồn, Luồng, Lãnh đạo, Hạn -->
           <div class="fg">
-            <label>Nguồn giao việc (Cột I)</label>
+            <label>Nguồn giao việc <span class="col-tag">(Cột I)</span></label>
             <select id="f_src"></select>
           </div>
           <div class="fg">
-            <label>Loại luồng (Cột J)</label>
+            <label>Loại luồng <span class="col-tag">(Cột J)</span></label>
             <select id="f_flow"></select>
           </div>
           <div class="fg">
-            <label>Lãnh đạo phụ trách (Cột L)</label>
+            <label>Lãnh đạo phụ trách <span class="col-tag">(Cột L)</span></label>
             <input id="f_lead" list="leadList" placeholder="Nhập hoặc chọn lãnh đạo…">
             <datalist id="leadList"></datalist>
           </div>
           <div class="fg">
-            <label>Hạn hoàn thành (Cột M)</label>
-            <input id="f_due" type="date">
+            <label>Hạn hoàn thành <span class="col-tag">(Cột M)</span></label>
+            <div class="dp-wrap">
+              <input id="f_due" class="dp-in" type="text" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off">
+              <button type="button" class="dp-btn" data-for="f_due" title="Chọn ngày">📅</button>
+            </div>
           </div>
 
           <!-- Hàng 5: Trạng thái & Người thực hiện -->
           <div class="fg">
-            <label>Trạng thái (Cột B) <b class="req">*</b></label>
+            <label>Trạng thái <span class="col-tag">(Cột B)</span> <b class="req">*</b></label>
             <select id="f_st" required></select>
           </div>
           <div class="fg span3">
-            <label>Người thực hiện / Ghi chú (Cột R)</label>
+            <label>Người thực hiện / Ghi chú <span class="col-tag">(Cột R)</span></label>
             <input id="f_gc" placeholder="Tên cán bộ trực tiếp thực hiện hoặc ghi chú…">
           </div>
 
           <!-- Hàng 6: Kết quả & Lý do -->
           <div class="fg span2">
-            <label>Tiến độ / Kết quả thực hiện (Cột O)</label>
+            <label>Tiến độ / Kết quả thực hiện <span class="col-tag">(Cột O)</span></label>
             <textarea id="f_kq" placeholder="Mô tả tiến độ hoặc kết quả đã thực hiện…"></textarea>
           </div>
           <div class="fg span2">
-            <label>Lý do chưa hoàn thành (Cột Q)</label>
+            <label>Lý do chưa hoàn thành <span class="col-tag">(Cột Q)</span></label>
             <textarea id="f_ly" placeholder="Ghi rõ lý do nếu công việc chưa hoàn thành / quá hạn…"></textarea>
           </div>
         </div>
@@ -311,19 +350,19 @@ td.c,th.c{text-align:center}
       <input type="hidden" id="r_row">
       <div class="fgrid">
         <div class="fg span2">
-          <label>Trạng thái (Cột B) <b class="req">*</b></label>
+          <label>Trạng thái <span class="col-tag">(Cột B)</span> <b class="req">*</b></label>
           <select id="r_st" required></select>
         </div>
         <div class="fg span2">
-          <label>Người thực hiện / Ghi chú (Cột R)</label>
+          <label>Người thực hiện / Ghi chú <span class="col-tag">(Cột R)</span></label>
           <input id="r_gc" placeholder="Cán bộ thực hiện…">
         </div>
         <div class="fg full">
-          <label>Tiến độ / Kết quả thực hiện (Cột O)</label>
+          <label>Tiến độ / Kết quả thực hiện <span class="col-tag">(Cột O)</span></label>
           <textarea id="r_kq" placeholder="Nhập kết quả đã hoàn thành hoặc tiến độ xử lý mới nhất…"></textarea>
         </div>
         <div class="fg full">
-          <label>Lý do chưa hoàn thành (Cột Q)</label>
+          <label>Lý do chưa hoàn thành <span class="col-tag">(Cột Q)</span></label>
           <textarea id="r_ly" placeholder="Ghi lý do nếu chưa hoàn thành / quá hạn…"></textarea>
         </div>
       </div>
@@ -347,29 +386,32 @@ td.c,th.c{text-align:center}
       <input type="hidden" id="e_row">
       <div class="fgrid">
         <div class="fg">
-          <label>Phòng ban (Tab Sheet)</label>
+          <label>Phòng ban <span class="col-tag">(Tab Sheet)</span></label>
           <input id="e_dept" readonly style="background:var(--bg)">
         </div>
         <div class="fg">
-          <label>Ngày giao (Cột D)</label>
-          <input id="e_ng" type="date">
+          <label>Ngày giao <span class="col-tag">(Cột C)</span></label>
+          <div class="dp-wrap">
+            <input id="e_ng" class="dp-in" type="text" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off">
+            <button type="button" class="dp-btn" data-for="e_ng" title="Chọn ngày">📅</button>
+          </div>
         </div>
         <div class="fg">
-          <label>Tháng (Cột E) <b class="req">*</b></label>
+          <label>Tháng <span class="col-tag">(Cột E)</span> <b class="req">*</b></label>
           <select id="e_mo" required></select>
         </div>
         <div class="fg">
-          <label>Tuần (Cột F) <b class="req">*</b></label>
+          <label>Tuần <span class="col-tag">(Cột F)</span> <b class="req">*</b></label>
           <select id="e_wk" required></select>
         </div>
 
         <div class="fg full">
-          <label>Nội dung / Nhiệm vụ (Cột G) <b class="req">*</b></label>
+          <label>Nội dung / Nhiệm vụ <span class="col-tag">(Cột G)</span> <b class="req">*</b></label>
           <textarea id="e_tx" required></textarea>
         </div>
 
         <div class="fg span2">
-          <label>Văn bản / Chỉ đạo (Cột H)</label>
+          <label>Văn bản / Chỉ đạo <span class="col-tag">(Cột H)</span></label>
           <input id="e_doc">
         </div>
         <div class="fg span2">
@@ -381,37 +423,40 @@ td.c,th.c{text-align:center}
         </div>
 
         <div class="fg">
-          <label>Nguồn giao việc (Cột I)</label>
+          <label>Nguồn giao việc <span class="col-tag">(Cột I)</span></label>
           <select id="e_src"></select>
         </div>
         <div class="fg">
-          <label>Loại luồng (Cột J)</label>
+          <label>Loại luồng <span class="col-tag">(Cột J)</span></label>
           <select id="e_flow"></select>
         </div>
         <div class="fg">
-          <label>Lãnh đạo phụ trách (Cột L)</label>
+          <label>Lãnh đạo phụ trách <span class="col-tag">(Cột L)</span></label>
           <input id="e_lead" list="leadList">
         </div>
         <div class="fg">
-          <label>Hạn hoàn thành (Cột M)</label>
-          <input id="e_due" type="date">
+          <label>Hạn hoàn thành <span class="col-tag">(Cột M)</span></label>
+          <div class="dp-wrap">
+            <input id="e_due" class="dp-in" type="text" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off">
+            <button type="button" class="dp-btn" data-for="e_due" title="Chọn ngày">📅</button>
+          </div>
         </div>
 
         <div class="fg">
-          <label>Trạng thái (Cột B) <b class="req">*</b></label>
+          <label>Trạng thái <span class="col-tag">(Cột B)</span> <b class="req">*</b></label>
           <select id="e_st" required></select>
         </div>
         <div class="fg span3">
-          <label>Người thực hiện / Ghi chú (Cột R)</label>
+          <label>Người thực hiện / Ghi chú <span class="col-tag">(Cột R)</span></label>
           <input id="e_gc">
         </div>
 
         <div class="fg span2">
-          <label>Tiến độ / Kết quả (Cột O)</label>
+          <label>Tiến độ / Kết quả <span class="col-tag">(Cột O)</span></label>
           <textarea id="e_kq"></textarea>
         </div>
         <div class="fg span2">
-          <label>Lý do chưa hoàn thành (Cột Q)</label>
+          <label>Lý do chưa hoàn thành <span class="col-tag">(Cột Q)</span></label>
           <textarea id="e_ly"></textarea>
         </div>
       </div>
@@ -421,6 +466,24 @@ td.c,th.c{text-align:center}
         <button type="button" id="btnCancelEdit">Hủy</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- POPUP LỊCH TIẾNG VIỆT DÙNG CHUNG -->
+<div id="vnCal" class="hide" role="dialog" aria-label="Chọn ngày">
+  <div class="cal-hd">
+    <button type="button" id="calPrev" title="Tháng trước">‹</button>
+    <select id="calMo"></select>
+    <input type="number" id="calYr" class="cal-yr" min="2020" max="2035">
+    <button type="button" id="calNext" title="Tháng sau">›</button>
+  </div>
+  <div class="cal-wk">
+    <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span class="we">T7</span><span class="we">CN</span>
+  </div>
+  <div class="cal-days" id="calDays"></div>
+  <div class="cal-ft">
+    <button type="button" class="cal-clear" id="calClear">Xóa</button>
+    <button type="button" class="cal-today" id="calToday">Hôm nay</button>
   </div>
 </div>
 
@@ -462,21 +525,37 @@ let ROWS = [];
 let RECENT = [];
 const el = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const getCurrentWeek = () => Math.min(5, Math.ceil(new Date().getDate() / 7));
-function todayIso() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const pad2 = n => String(n).padStart(2, "0");
+const weekFromDay = d => Math.min(5, Math.ceil(d / 7));
+const getCurrentWeek = () => weekFromDay(new Date().getDate());
+
+function formatVnDate(d) {
+  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
-function isoToVn(iso) {
-  if (!iso) return "";
-  const p = iso.split("-");
-  return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+function todayVn() {
+  return formatVnDate(new Date());
 }
-function vnToIso(vn) {
-  const m = /(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(String(vn || ""));
+function parseVnDate(str) {
+  const s = String(str || "").trim();
+  let m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+  if (!m) {
+    m = /^(\d{2})(\d{2})(\d{4})$/.exec(s);
+  }
+  if (!m) return null;
+  const day = parseInt(m[1], 10);
+  const month = parseInt(m[2], 10);
+  const year = parseInt(m[3], 10);
+  if (month < 1 || month > 12 || day < 1 || day > 31 || year < 2000 || year > 2100) return null;
+  const dt = new Date(year, month - 1, day);
+  if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return null;
+  return { day, month, year, date: dt, formatted: `${pad2(day)}/${pad2(month)}/${year}` };
+}
+function normalizeVnDateDisplay(str) {
+  const s = String(str || "").trim();
+  const m = /(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s);
   if (!m) return "";
   const y = +m[3] < 100 ? +m[3] + 2000 : +m[3];
-  return `${y}-${String(m[2]).padStart(2,"0")}-${String(m[1]).padStart(2,"0")}`;
+  return `${pad2(+m[1])}/${pad2(+m[2])}/${y}`;
 }
 function flowLabel(code) {
   const f = FLOW.find(x => x[0] === code || x[1].toLowerCase() === String(code||"").toLowerCase());
@@ -487,6 +566,195 @@ function flowCode(val) {
   return f ? f[0] : "CV";
 }
 
+/* ==================== LỊCH TIẾNG VIỆT (dd/mm/yyyy) ==================== */
+let activeDpInput = null;
+let calViewYear = new Date().getFullYear();
+let calViewMonth = new Date().getMonth(); // 0..11
+
+(function initVnCalendar() {
+  const calMo = el("calMo");
+  calMo.innerHTML = Array.from({length: 12}, (_, i) => `<option value="${i}">Tháng ${i + 1}</option>`).join("");
+
+  el("calPrev").onclick = () => {
+    calViewMonth--;
+    if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+    renderCalGrid();
+  };
+  el("calNext").onclick = () => {
+    calViewMonth++;
+    if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+    renderCalGrid();
+  };
+  calMo.onchange = () => {
+    calViewMonth = +calMo.value;
+    renderCalGrid();
+  };
+  el("calYr").onchange = () => {
+    const y = parseInt(el("calYr").value, 10);
+    if (y >= 2020 && y <= 2035) { calViewYear = y; renderCalGrid(); }
+  };
+  el("calToday").onclick = () => {
+    if (!activeDpInput) return;
+    activeDpInput.value = todayVn();
+    activeDpInput.dispatchEvent(new Event("change", { bubbles: true }));
+    closeVnCal();
+  };
+  el("calClear").onclick = () => {
+    if (!activeDpInput) return;
+    activeDpInput.value = "";
+    activeDpInput.dispatchEvent(new Event("change", { bubbles: true }));
+    closeVnCal();
+  };
+
+  document.addEventListener("mousedown", e => {
+    const cal = el("vnCal");
+    if (cal.classList.contains("hide")) return;
+    if (cal.contains(e.target)) return;
+    if (activeDpInput && (e.target === activeDpInput || e.target.closest('.dp-btn[data-for="' + activeDpInput.id + '"]'))) return;
+    closeVnCal();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeVnCal();
+  });
+  window.addEventListener("resize", () => {
+    if (activeDpInput && !el("vnCal").classList.contains("hide")) positionVnCal(activeDpInput);
+  });
+  window.addEventListener("scroll", () => {
+    if (activeDpInput && !el("vnCal").classList.contains("hide")) positionVnCal(activeDpInput);
+  }, true);
+
+  document.querySelectorAll(".dp-in").forEach(inp => {
+    inp.addEventListener("focus", () => openVnCal(inp));
+    inp.addEventListener("click", () => openVnCal(inp));
+    inp.addEventListener("input", () => {
+      const p = parseVnDate(inp.value);
+      if (p) {
+        calViewYear = p.year;
+        calViewMonth = p.month - 1;
+        if (activeDpInput === inp && !el("vnCal").classList.contains("hide")) renderCalGrid();
+        inp.dispatchEvent(new Event("datepick", { bubbles: true }));
+      }
+    });
+    inp.addEventListener("blur", () => {
+      const p = parseVnDate(inp.value);
+      if (p) {
+        inp.value = p.formatted;
+        inp.dispatchEvent(new Event("datepick", { bubbles: true }));
+      }
+    });
+  });
+  document.querySelectorAll(".dp-btn").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const inp = el(btn.dataset.for);
+      if (!inp) return;
+      if (activeDpInput === inp && !el("vnCal").classList.contains("hide")) {
+        closeVnCal();
+      } else {
+        openVnCal(inp);
+      }
+    });
+  });
+})();
+
+function openVnCal(inp) {
+  activeDpInput = inp;
+  const p = parseVnDate(inp.value);
+  const now = new Date();
+  calViewYear = p ? p.year : now.getFullYear();
+  calViewMonth = p ? p.month - 1 : now.getMonth();
+  renderCalGrid();
+  el("vnCal").classList.remove("hide");
+  positionVnCal(inp);
+}
+function closeVnCal() {
+  el("vnCal").classList.add("hide");
+  activeDpInput = null;
+}
+function positionVnCal(inp) {
+  const cal = el("vnCal");
+  const r = inp.getBoundingClientRect();
+  const cw = 276;
+  const ch = cal.offsetHeight || 296;
+  let left = r.left;
+  if (left + cw > window.innerWidth - 8) left = window.innerWidth - cw - 8;
+  if (left < 8) left = 8;
+  let top = r.bottom + 4;
+  if (top + ch > window.innerHeight - 8 && r.top - ch - 4 > 8) {
+    top = r.top - ch - 4;
+  }
+  cal.style.left = left + "px";
+  cal.style.top = top + "px";
+}
+function renderCalGrid() {
+  el("calMo").value = String(calViewMonth);
+  el("calYr").value = String(calViewYear);
+  const daysBox = el("calDays");
+  daysBox.innerHTML = "";
+
+  const first = new Date(calViewYear, calViewMonth, 1);
+  // Monday = 0, ..., Sunday = 6
+  const startOffset = (first.getDay() + 6) % 7;
+  const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+  const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
+
+  const today = new Date();
+  const sel = activeDpInput ? parseVnDate(activeDpInput.value) : null;
+
+  for (let i = 0; i < 42; i++) {
+    let d, m = calViewMonth, y = calViewYear, out = false;
+    if (i < startOffset) {
+      d = prevMonthDays - startOffset + 1 + i;
+      m = calViewMonth - 1;
+      if (m < 0) { m = 11; y--; }
+      out = true;
+    } else if (i >= startOffset + daysInMonth) {
+      d = i - (startOffset + daysInMonth) + 1;
+      m = calViewMonth + 1;
+      if (m > 11) { m = 0; y++; }
+      out = true;
+    } else {
+      d = i - startOffset + 1;
+    }
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = d;
+    if (out) btn.classList.add("out");
+    if (y === today.getFullYear() && m === today.getMonth() && d === today.getDate()) btn.classList.add("today");
+    if (sel && y === sel.year && m === sel.month - 1 && d === sel.day) btn.classList.add("sel");
+
+    btn.onclick = () => {
+      if (!activeDpInput) return;
+      activeDpInput.value = `${pad2(d)}/${pad2(m + 1)}/${y}`;
+      activeDpInput.dispatchEvent(new Event("change", { bubbles: true }));
+      closeVnCal();
+    };
+    daysBox.appendChild(btn);
+  }
+}
+
+/* Tự động cập nhật Tháng và Tuần khi nhập/chọn Ngày giao (vẫn sửa thủ công được) */
+function syncMonthWeekFromDate(dateStr, moSelId, wkSelId, showHint) {
+  const p = parseVnDate(dateStr);
+  if (!p) return;
+  el(moSelId).value = String(p.month);
+  el(wkSelId).value = String(weekFromDay(p.day));
+  if (showHint) {
+    el("f_mo_hint").textContent = "· tự cập nhật";
+    el("f_wk_hint").textContent = "· tự cập nhật";
+    setTimeout(() => {
+      el("f_mo_hint").textContent = "";
+      el("f_wk_hint").textContent = "";
+    }, 2200);
+  }
+}
+el("f_ng").addEventListener("change", () => syncMonthWeekFromDate(el("f_ng").value, "f_mo", "f_wk", true));
+el("f_ng").addEventListener("datepick", () => syncMonthWeekFromDate(el("f_ng").value, "f_mo", "f_wk", true));
+el("e_ng").addEventListener("change", () => syncMonthWeekFromDate(el("e_ng").value, "e_mo", "e_wk", false));
+el("e_ng").addEventListener("datepick", () => syncMonthWeekFromDate(el("e_ng").value, "e_mo", "e_wk", false));
+
+/* ==================== TIỆN ÍCH FILE & THÔNG BÁO ==================== */
 function readFileAsPayload(inputEl) {
   return new Promise((resolve, reject) => {
     const file = inputEl && inputEl.files && inputEl.files[0];
@@ -571,7 +839,7 @@ function fillSelects() {
   const curM = new Date().getMonth() + 1;
   const curW = getCurrentWeek();
   el("month").value = String(curM);
-  el("f_ng").value = todayIso();
+  el("f_ng").value = todayVn();
   el("f_mo").value = String(curM);
   el("f_wk").value = String(curW);
   el("f_st").value = "3";
@@ -617,9 +885,11 @@ async function postAction(payload) {
   return j;
 }
 
-/* Cột Văn bản: hiển thị số văn bản ở trên, chữ "Xem văn bản" ngay bên dưới nếu có file tải lên */
+/* Cột Văn bản: hiển thị số văn bản ở trên (ẩn chuỗi #ERROR! cũ nếu có), chữ "Xem văn bản" ngay bên dưới nếu có file */
 function renderDocCell(x) {
-  const numHtml = x.doc ? `<div class="doc-num">${esc(x.doc)}</div>` : "";
+  const rawDoc = String(x.doc || "").trim();
+  const cleanDoc = (rawDoc === "#ERROR!" || rawDoc === "#REF!" || rawDoc === "#VALUE!") ? "" : rawDoc;
+  const numHtml = cleanDoc ? `<div class="doc-num">${esc(cleanDoc)}</div>` : "";
   const linkHtml = x.docUrl
     ? `<a class="doc-view" href="${esc(x.docUrl)}" target="_blank" rel="noopener" title="Mở tệp văn bản trên Google Drive">📎 Xem văn bản</a>`
     : "";
@@ -713,12 +983,19 @@ el("btnClearFile").onclick = () => {
 
 el("addForm").onsubmit = async e => {
   e.preventDefault();
+  const ngRaw = el("f_ng").value.trim();
+  const dueRaw = el("f_due").value.trim();
+  const ngParsed = ngRaw ? parseVnDate(ngRaw) : null;
+  const dueParsed = dueRaw ? parseVnDate(dueRaw) : null;
+  if (ngRaw && !ngParsed) { showAlert("Ngày giao chưa đúng định dạng ngày/tháng/năm (VD: 23/12/2026).", "err"); el("f_ng").focus(); return; }
+  if (dueRaw && !dueParsed) { showAlert("Hạn hoàn thành chưa đúng định dạng ngày/tháng/năm (VD: 31/12/2026).", "err"); el("f_due").focus(); return; }
+
   const btn = el("btnSubmit");
   btn.disabled = true;
   showAlert("");
 
   const dept = el("f_dept").value;
-  const ng = isoToVn(el("f_ng").value);
+  const ng = ngParsed ? ngParsed.formatted : "";
   const m = +el("f_mo").value;
   const w = +el("f_wk").value;
   const st = +el("f_st").value;
@@ -727,7 +1004,7 @@ el("addForm").onsubmit = async e => {
   const src = el("f_src").value;
   const flow = el("f_flow").value;
   const lead = el("f_lead").value.trim();
-  const due = isoToVn(el("f_due").value);
+  const due = dueParsed ? dueParsed.formatted : "";
   const kq = el("f_kq").value.trim();
   const ly = el("f_ly").value.trim();
   const gc = el("f_gc").value.trim();
@@ -778,10 +1055,8 @@ el("addForm").onsubmit = async e => {
 
 el("btnReset").onclick = () => {
   el("addForm").reset();
-  const curM = el("month").value || String(new Date().getMonth() + 1);
-  el("f_ng").value = todayIso();
-  el("f_mo").value = curM;
-  el("f_wk").value = String(getCurrentWeek());
+  el("f_ng").value = todayVn();
+  syncMonthWeekFromDate(el("f_ng").value, "f_mo", "f_wk", false);
   el("f_st").value = "3";
   if (el("dept").value) el("f_dept").value = el("dept").value;
   el("f_file").onchange();
@@ -865,20 +1140,22 @@ el("resultForm").onsubmit = async e => {
 function openEdit(dept, row) {
   const item = ROWS.find(x => x.d === dept && x.r === row);
   if (!item) return;
+  const rawDoc = String(item.doc || "").trim();
+  const cleanDoc = (rawDoc === "#ERROR!" || rawDoc === "#REF!" || rawDoc === "#VALUE!") ? "" : rawDoc;
   el("editTitle").textContent = `Sửa thông tin công việc – ${dept}`;
   el("e_dept_orig").value = dept;
   el("e_row").value = row;
   el("e_dept").value = dept;
-  el("e_ng").value = vnToIso(item.ng);
+  el("e_ng").value = normalizeVnDateDisplay(item.ng);
   el("e_mo").value = item.m;
   el("e_wk").value = item.w;
   el("e_st").value = item.st;
   el("e_tx").value = item.tx || "";
-  el("e_doc").value = item.doc || "";
+  el("e_doc").value = cleanDoc;
   el("e_src").value = SRC.includes(item.src) ? item.src : "Các đơn vị khác";
   el("e_flow").value = flowLabel(item.fl);
   el("e_lead").value = item.lead || "";
-  el("e_due").value = vnToIso(item.due);
+  el("e_due").value = normalizeVnDateDisplay(item.due);
   el("e_kq").value = item.kq || "";
   el("e_ly").value = item.ly || "";
   el("e_gc").value = item.gc || "";
@@ -886,19 +1163,26 @@ function openEdit(dept, row) {
   el("e_fileInfo").textContent = item.docUrl ? "Có tệp" : "Tùy chọn";
   el("editModal").classList.remove("hide");
 }
-function closeEdit() { el("editModal").classList.add("hide"); }
+function closeEdit() { el("editModal").classList.add("hide"); closeVnCal(); }
 el("closeModal").onclick = closeEdit;
 el("btnCancelEdit").onclick = closeEdit;
 el("editModal").onclick = e => { if (e.target === el("editModal")) closeEdit(); };
 
 el("editForm").onsubmit = async e => {
   e.preventDefault();
+  const ngRaw = el("e_ng").value.trim();
+  const dueRaw = el("e_due").value.trim();
+  const ngParsed = ngRaw ? parseVnDate(ngRaw) : null;
+  const dueParsed = dueRaw ? parseVnDate(dueRaw) : null;
+  if (ngRaw && !ngParsed) { showAlert("Ngày giao chưa đúng định dạng ngày/tháng/năm (VD: 23/12/2026).", "err"); el("e_ng").focus(); return; }
+  if (dueRaw && !dueParsed) { showAlert("Hạn hoàn thành chưa đúng định dạng ngày/tháng/năm (VD: 31/12/2026).", "err"); el("e_due").focus(); return; }
+
   const btn = el("btnSaveEdit");
   btn.disabled = true;
 
   const dept = el("e_dept_orig").value;
   const row = +el("e_row").value;
-  const ng = isoToVn(el("e_ng").value);
+  const ng = ngParsed ? ngParsed.formatted : "";
   const m = +el("e_mo").value;
   const w = +el("e_wk").value;
   const st = +el("e_st").value;
@@ -907,7 +1191,7 @@ el("editForm").onsubmit = async e => {
   const src = el("e_src").value;
   const flow = el("e_flow").value;
   const lead = el("e_lead").value.trim();
-  const due = isoToVn(el("e_due").value);
+  const due = dueParsed ? dueParsed.formatted : "";
   const kq = el("e_kq").value.trim();
   const ly = el("e_ly").value.trim();
   const gc = el("e_gc").value.trim();
