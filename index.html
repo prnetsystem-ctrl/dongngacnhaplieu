@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nhập liệu công việc – UBND Phường Đông Ngạc 2026</title>
+<title>Sổ theo dõi tiến độ công việc - UBND Phường Đông Ngạc 2026</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--tx:#1d2433;--mu:#667085;--bd:#e3e8ef;--bd2:#cfd6e3;--pr:#1e4fa3;--ok:#2e9e5b;--late:#e08a00;--nd:#d6453d;--pe:#7a8599}
@@ -304,8 +304,8 @@ tr.row-new{animation:rowFlash 2.6s ease}
 
 <header>
   <div>
-    <h1>Cổng nhập liệu công việc – UBND Phường Đông Ngạc 2026</h1>
-    <p>Nhập và cập nhật trực tiếp vào 10 tab phòng ban của Sổ theo dõi tiến độ công việc</p>
+    <h1 id="pageTitle">Sổ theo dõi tiến độ công việc - UBND Phường Đông Ngạc 2026</h1>
+    <p>Cập nhật nhanh chóng, thuận tiện và tăng tính bảo mật thông tin</p>
   </div>
   <a class="lnk" href="https://dongngac.congviec.cloud" target="_blank" rel="noopener">↗ Mở trang Báo cáo tổng hợp</a>
 </header>
@@ -458,7 +458,7 @@ tr.row-new{animation:rowFlash 2.6s ease}
 </main>
 
 <footer class="site-footer">
-  <span class="cp-sym">&copy;</span> 2026 Bản quyền thuộc về <b>Văn phòng UBND Phường Đông Ngạc</b>
+  <span class="cp-sym">&copy;</span> <span id="cpYear">2026</span> Bản quyền thuộc về <b>Văn phòng UBND Phường Đông Ngạc</b>
 </footer>
 
 <!-- MODAL CẬP NHẬT NHANH KẾT QUẢ -->
@@ -617,7 +617,8 @@ tr.row-new{animation:rowFlash 2.6s ease}
 const SHEET_ID = "1RvTSYb_6jv9vCVjSKv_NrQ3eBeX0cwpVy76eZhPeqlY";
 const API_URL  = "https://script.google.com/macros/s/AKfycbx2znqxcdguovjDAg8OLYjdO7lCNXbOqFjTOq8JnCzEQPfzfr88DEDZbb1MBDQePoneqg/exec";
 const MAX_FILE_MB = 15;
-const LOCAL_CACHE_KEY = "dongngac_input_cache_v2";
+const CURRENT_YEAR = new Date().getFullYear();
+const LOCAL_CACHE_KEY = "dongngac_input_cache_v3";
 const LOCAL_CACHE_TTL = 15 * 60 * 1000; // 15 phút
 
 const SAVE_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>';
@@ -660,6 +661,26 @@ const slug = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "
 const pad2 = n => String(n).padStart(2, "0");
 const weekFromDay = d => Math.min(5, Math.ceil(d / 7));
 const getCurrentWeek = () => weekFromDay(new Date().getDate());
+
+/* Xác định năm của bản ghi (ưu tiên Cột D `yr` -> Ngày giao Cột C `ng` -> Hạn Cột M `due`) */
+function parseYearFromStr(s) {
+  const str = String(s || "").trim();
+  if (!str) return 0;
+  let m = /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/.exec(str);
+  if (m) {
+    const y = parseInt(m[3], 10);
+    return y < 100 ? y + 2000 : y;
+  }
+  m = /^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/.exec(str);
+  if (m) return parseInt(m[1], 10);
+  return 0;
+}
+function getRowYear(x) {
+  if (!x) return 0;
+  const yrNum = parseInt(String(x.yr ?? "").trim(), 10);
+  if (yrNum >= 2000 && yrNum <= 2100) return yrNum;
+  return parseYearFromStr(x.ng) || parseYearFromStr(x.due) || 0;
+}
 
 /* Trạng thái pastel nổi bật cho các nút Lưu / Đang lưu… */
 function setSaveBtnState(btn, saving, label) {
@@ -745,7 +766,7 @@ function switchTab(tabCode) {
 
 /* ==================== LỊCH TIẾNG VIỆT (dd/mm/yyyy) ==================== */
 let activeDpInput = null;
-let calViewYear = new Date().getFullYear();
+let calViewYear = CURRENT_YEAR;
 let calViewMonth = new Date().getMonth();
 
 (function initVnCalendar() {
@@ -978,7 +999,7 @@ function showAlert(msg, type = "") {
 function updateStatus() {
   const d = el("dept").value || "Toàn phường";
   const m = el("month").value;
-  const mText = m ? `Tháng ${m}` : "Tất cả các tháng";
+  const mText = m ? `Tháng ${m}/${CURRENT_YEAR}` : `Tất cả các tháng năm ${CURRENT_YEAR}`;
   const now = new Date();
   const ts = now.toLocaleTimeString("vi-VN") + " " + now.toLocaleDateString("vi-VN");
   el("statusText").innerHTML = `Đang xem: <b>${esc(d)}</b> · <b>${mText}</b> · Đồng bộ lúc: ${ts}`;
@@ -1094,7 +1115,7 @@ function renderDocCell(x) {
   return numHtml + linkHtml;
 }
 
-/* ==================== LỌC & XUẤT EXCEL ==================== */
+/* ==================== LỌC (CHỈ NĂM HIỆN TẠI THEO THỜI GIAN THỰC) & XUẤT EXCEL ==================== */
 function getFilteredList() {
   const d = el("dept").value;
   const mVal = el("month").value;
@@ -1102,7 +1123,12 @@ function getFilteredList() {
   const s = el("fltSt").value;
   const q = el("q").value.trim().toLowerCase();
 
-  const base = ROWS.filter(x => (!m || x.m == m) && (!d || x.d === d));
+  // Chỉ giữ dữ liệu của năm hiện tại theo thời gian thực (loại bỏ dữ liệu các năm trước)
+  const base = ROWS.filter(x =>
+    getRowYear(x) === CURRENT_YEAR &&
+    (!m || x.m == m) &&
+    (!d || x.d === d)
+  );
   const rs = base
     .filter(x =>
       (s === "" || String(x.st) === s) &&
@@ -1121,7 +1147,7 @@ function exportListExcel() {
   }
 
   const deptLabel = d || "Toan_phuong";
-  const moLabel = m ? `T${m}_2026` : "Tat_ca_thang_2026";
+  const moLabel = m ? `T${m}_${CURRENT_YEAR}` : `Tat_ca_thang_${CURRENT_YEAR}`;
   const stLabel = s === "" ? "Tat_ca_trang_thai" : ST[+s][0];
   const fileBase = `Cong_viec_${slug(deptLabel)}_${moLabel}_${slug(stLabel)}`;
 
@@ -1187,7 +1213,7 @@ function renderList() {
   const counts = [0, 0, 0, 0];
   base.forEach(x => { if (counts[x.st] !== undefined) counts[x.st]++; });
   el("kpis").innerHTML =
-    `<div class="k" style="--c:var(--pr)"><small>${m ? "Tổng tháng " + m : "Tổng cả năm"}</small><b>${base.length}</b></div>` +
+    `<div class="k" style="--c:var(--pr)"><small>${m ? `Tổng tháng ${m}/${CURRENT_YEAR}` : `Tổng năm ${CURRENT_YEAR}`}</small><b>${base.length}</b></div>` +
     ST.map((x, i) => `<div class="k" style="--c:${x[1]}"><small>${x[0]}</small><b>${counts[i]}</b></div>`).join("");
 
   el("taskTbl").innerHTML =
@@ -1217,7 +1243,7 @@ function renderList() {
           </div>
         </td>
       </tr>`;
-    }).join("") || `<tr><td colspan="9" class="c" style="color:var(--mu);padding:18px">Chưa có công việc nào trong bộ lọc hiện tại</td></tr>`) +
+    }).join("") || `<tr><td colspan="9" class="c" style="color:var(--mu);padding:18px">Chưa có công việc nào năm ${CURRENT_YEAR} trong bộ lọc hiện tại</td></tr>`) +
     `</tbody>`;
 
   if (lastNewKey) {
@@ -1266,8 +1292,8 @@ el("addForm").onsubmit = async e => {
   const dueRaw = el("f_due").value.trim();
   const ngParsed = ngRaw ? parseVnDate(ngRaw) : null;
   const dueParsed = dueRaw ? parseVnDate(dueRaw) : null;
-  if (ngRaw && !ngParsed) { showAlert("Ngày giao chưa đúng định dạng ngày/tháng/năm (VD: 23/12/2026).", "err"); el("f_ng").focus(); return; }
-  if (dueRaw && !dueParsed) { showAlert("Hạn hoàn thành chưa đúng định dạng ngày/tháng/năm (VD: 31/12/2026).", "err"); el("f_due").focus(); return; }
+  if (ngRaw && !ngParsed) { showAlert(`Ngày giao chưa đúng định dạng ngày/tháng/năm (VD: 23/12/${CURRENT_YEAR}).`, "err"); el("f_ng").focus(); return; }
+  if (dueRaw && !dueParsed) { showAlert(`Hạn hoàn thành chưa đúng định dạng ngày/tháng/năm (VD: 31/12/${CURRENT_YEAR}).`, "err"); el("f_due").focus(); return; }
 
   const btn = el("btnSubmit");
   setSaveBtnState(btn, true, "Đang lưu công việc…");
@@ -1287,6 +1313,7 @@ el("addForm").onsubmit = async e => {
   const kq = el("f_kq").value.trim();
   const ly = el("f_ly").value.trim();
   const gc = el("f_gc").value.trim();
+  const yr = (ngParsed && ngParsed.year) || (dueParsed && dueParsed.year) || CURRENT_YEAR;
 
   try {
     const filePayload = await readFileAsPayload(el("f_file"));
@@ -1294,7 +1321,7 @@ el("addForm").onsubmit = async e => {
 
     const res = await postAction({
       action: "add",
-      dept, ng, m, w,
+      dept, ng, yr, m, w,
       stText: ST[st][0],
       tx, doc, src, flow, lead, due, kq, ly, gc,
       file: filePayload
@@ -1303,7 +1330,7 @@ el("addForm").onsubmit = async e => {
     dataVersion++;
     const finalDoc = doc || res.fileName || "";
     const newItem = {
-      r: res.row, d: dept, ng, m, w, st, tx,
+      r: res.row, d: dept, ng, yr, m, w, st, tx,
       doc: finalDoc, docUrl: res.fileUrl || "",
       src, fl: flowCode(flow), lead, due, kq, ly, gc
     };
@@ -1337,7 +1364,11 @@ el("addForm").onsubmit = async e => {
     window.scrollTo({ top: 0, behavior: "smooth" });
 
     const extraMsg = res.fileName ? ` · Đã lưu tệp "${res.fileName}"` : "";
-    toast(`Đã lưu công việc vào ${dept}${extraMsg} ✓`, "ok");
+    if (yr !== CURRENT_YEAR) {
+      toast(`Đã lưu vào ${dept} (năm ${yr} – ẩn khỏi danh sách năm ${CURRENT_YEAR})${extraMsg}`, "info");
+    } else {
+      toast(`Đã lưu công việc vào ${dept}${extraMsg} ✓`, "ok");
+    }
     el("submitHint").textContent = `Vừa lưu lúc ${new Date().toLocaleTimeString("vi-VN")}${extraMsg}`;
   } catch (err) {
     showAlert(err.message, "err");
@@ -1477,8 +1508,8 @@ el("editForm").onsubmit = async e => {
   const dueRaw = el("e_due").value.trim();
   const ngParsed = ngRaw ? parseVnDate(ngRaw) : null;
   const dueParsed = dueRaw ? parseVnDate(dueRaw) : null;
-  if (ngRaw && !ngParsed) { showAlert("Ngày giao chưa đúng định dạng ngày/tháng/năm (VD: 23/12/2026).", "err"); el("e_ng").focus(); return; }
-  if (dueRaw && !dueParsed) { showAlert("Hạn hoàn thành chưa đúng định dạng ngày/tháng/năm (VD: 31/12/2026).", "err"); el("e_due").focus(); return; }
+  if (ngRaw && !ngParsed) { showAlert(`Ngày giao chưa đúng định dạng ngày/tháng/năm (VD: 23/12/${CURRENT_YEAR}).`, "err"); el("e_ng").focus(); return; }
+  if (dueRaw && !dueParsed) { showAlert(`Hạn hoàn thành chưa đúng định dạng ngày/tháng/năm (VD: 31/12/${CURRENT_YEAR}).`, "err"); el("e_due").focus(); return; }
 
   const btn = el("btnSaveEdit");
   setSaveBtnState(btn, true, "Đang lưu thay đổi…");
@@ -1512,9 +1543,10 @@ el("editForm").onsubmit = async e => {
     });
     dataVersion++;
     const item = ROWS.find(x => x.d === dept && x.r === row);
+    const updatedYr = (ngParsed && ngParsed.year) || (item && getRowYear(item)) || (dueParsed && dueParsed.year) || CURRENT_YEAR;
     if (item) {
       Object.assign(item, {
-        ng, m, w, st, tx,
+        ng, yr: updatedYr, m, w, st, tx,
         doc: doc || res.fileName || item.doc || "",
         docUrl: res.fileUrl || item.docUrl || "",
         src, fl: flowCode(flow), lead, due, kq, ly, gc
@@ -1574,6 +1606,12 @@ async function deleteRow(dept, row, btnEl) {
 
 /* ==================== KHỞI TẠO & ĐỒNG BỘ ==================== */
 function init() {
+  // Cập nhật tiêu đề trang và năm bản quyền theo năm hiện tại (thời gian thực)
+  const titleText = `Sổ theo dõi tiến độ công việc - UBND Phường Đông Ngạc ${CURRENT_YEAR}`;
+  document.title = titleText;
+  el("pageTitle").textContent = titleText;
+  el("cpYear").textContent = String(CURRENT_YEAR);
+
   fillSelects();
 
   el("dept").onchange = () => {
