@@ -23,15 +23,11 @@ button{cursor:pointer}
 .btn-pr:hover{filter:brightness(1.08)}
 .btn-ok{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600}
 .btn-ok:hover{filter:brightness(1.06)}
-.btn-or{background:var(--late);color:#fff;border-color:var(--late);font-weight:600}
-.btn-or:hover{filter:brightness(1.06)}
-.btn-nd{background:var(--nd);color:#fff;border-color:var(--nd);font-weight:600}
-.btn-nd:hover{filter:brightness(1.08)}
 .btn-sm{padding:4px 8px;font-size:12px;border-radius:6px}
 .tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
 .tabs button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
 
-main{padding:16px 20px;max-width:1240px;margin:auto;position:relative;min-height:65vh}
+main{padding:16px 20px;max-width:1280px;margin:auto;position:relative;min-height:65vh}
 
 #loadingOverlay{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:110px;z-index:999;text-align:center}
 .spinner{width:46px;height:46px;border:5px solid #e3e8ef;border-top:5px solid #1e4fa3;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:16px}
@@ -48,17 +44,21 @@ main{padding:16px 20px;max-width:1240px;margin:auto;position:relative;min-height
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
 .card h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 
-.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.fgrid{grid-template-columns:1fr}}
 .fg{display:flex;flex-direction:column;gap:5px}
 .fg.full{grid-column:1 / -1}
 .fg.span2{grid-column:span 2}
-@media (max-width:700px){.fg.span2{grid-column:1 / -1}}
+@media (max-width:560px){.fg.span2{grid-column:1 / -1}}
 .fg label{font-size:12px;font-weight:600;color:var(--mu)}
 .fg label b.req{color:var(--nd)}
 .fg input,.fg select,.fg textarea{width:100%}
-.file-box{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px dashed var(--pr);border-radius:8px;background:var(--bg)}
-.file-box input[type="file"]{border:0;padding:0;background:transparent;width:auto;flex:1;min-width:180px}
-.file-hint{font-size:11px;color:var(--mu)}
+
+/* Ô tải văn bản gọn, cao bằng ô input đặt cạnh Văn bản / Chỉ đạo */
+.file-box{display:flex;gap:6px;align-items:center;min-height:36px;padding:4px 8px;border:1px dashed var(--pr);border-radius:8px;background:var(--bg)}
+.file-box input[type="file"]{border:0;padding:0;background:transparent;font-size:12px;flex:1;min-width:0}
+.file-hint{font-size:11px;color:var(--mu);white-space:nowrap}
 .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}
 
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
@@ -67,19 +67,46 @@ main{padding:16px 20px;max-width:1240px;margin:auto;position:relative;min-height
 
 .sc{overflow-x:auto;max-width:100%}
 table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{padding:8px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th,td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
 th{color:var(--mu);font-weight:600;background:var(--bg);white-space:nowrap}
-td.c,th.c{text-align:center;white-space:nowrap}
-td.tx{min-width:210px;max-width:340px;word-wrap:break-word}
-td.doc{min-width:140px;max-width:220px;word-wrap:break-word}
+td.c,th.c{text-align:center}
+
+/* Tối ưu bảng Danh sách & Cập nhật vừa khít khung hiển thị (8 cột, bỏ cột Dòng) */
+#taskTbl{table-layout:fixed;width:100%;font-size:12.5px}
+#taskTbl th,#taskTbl td{padding:7px 6px;overflow-wrap:break-word;word-wrap:break-word}
+#taskTbl th:nth-child(1),#taskTbl td:nth-child(1){width:10%}
+#taskTbl th:nth-child(2),#taskTbl td:nth-child(2){width:8%;text-align:center;white-space:nowrap}
+#taskTbl th:nth-child(3),#taskTbl td:nth-child(3){width:24%}
+#taskTbl th:nth-child(4),#taskTbl td:nth-child(4){width:14%}
+#taskTbl th:nth-child(5),#taskTbl td:nth-child(5){width:11%}
+#taskTbl th:nth-child(6),#taskTbl td:nth-child(6){width:8%;text-align:center;white-space:nowrap}
+#taskTbl th:nth-child(7),#taskTbl td:nth-child(7){width:12%}
+#taskTbl th:nth-child(8),#taskTbl td:nth-child(8){width:13%;text-align:center}
+@media (max-width:960px){#taskTbl{min-width:920px}}
+
 td.doc a{color:var(--pr);text-decoration:none;font-weight:500}
 td.doc a:hover{text-decoration:underline}
-.st-sel{padding:4px 6px;font-size:12px;border-radius:6px;font-weight:600}
+
+.st-sel{width:100%;padding:4px 5px;font-size:12px;border-radius:6px;font-weight:600}
 .st-0{border-color:var(--ok);color:var(--ok)}
 .st-1{border-color:var(--late);color:var(--late)}
 .st-2{border-color:var(--nd);color:var(--nd)}
 .st-3{border-color:var(--pe);color:var(--pe)}
-.act-cell{display:flex;gap:5px;flex-wrap:nowrap;white-space:nowrap;align-items:center;justify-content:center}
+
+/* 3 nút Cập nhật, Sửa, Xoá gọn, nhẹ nhàng */
+.act-cell{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:nowrap}
+.act-btn{padding:3px 7px;font-size:11.5px;font-weight:500;border-radius:6px;border:1px solid transparent;line-height:1.35;transition:all .15s ease;white-space:nowrap}
+.act-upd{background:#e9f7ef;color:#1e7e48;border-color:#c3e8d2}
+.act-upd:hover{background:#d4f0e0}
+.act-edt{background:#eef4ff;color:#1e4fa3;border-color:#ccddfb}
+.act-edt:hover{background:#dce8fe}
+.act-del{background:#fdf0ef;color:#c93b33;border-color:#f6d0cd}
+.act-del:hover{background:#fadbd8}
+@media (prefers-color-scheme:dark){
+  .act-upd{background:rgba(46,158,91,.16);color:#6ee7a0;border-color:rgba(46,158,91,.35)}
+  .act-edt{background:rgba(111,155,240,.16);color:#93b8ff;border-color:rgba(111,155,240,.35)}
+  .act-del{background:rgba(214,69,61,.16);color:#ff948d;border-color:rgba(214,69,61,.35)}
+}
 
 .hide{display:none !important}
 
@@ -136,7 +163,7 @@ td.doc a:hover{text-decoration:underline}
     <div class="card">
       <h3>
         <span>Thêm công việc mới vào Sổ theo dõi</span>
-        <span style="font-size:12px;font-weight:400;color:var(--mu)">Dữ liệu sẽ ghi trực tiếp vào tab phòng ban tương ứng (1 → 10)</span>
+        <span style="font-size:12px;font-weight:400;color:var(--mu)">Ghi trực tiếp vào tab phòng ban tương ứng (1 → 10)</span>
       </h3>
       <form id="addForm">
         <div class="fgrid">
@@ -162,10 +189,20 @@ td.doc a:hover{text-decoration:underline}
             <textarea id="f_tx" required placeholder="Nhập nội dung nhiệm vụ cụ thể…"></textarea>
           </div>
 
+          <!-- Văn bản / Chỉ đạo đặt cạnh Tải văn bản đính kèm -->
           <div class="fg span2">
             <label>Văn bản / Chỉ đạo (Cột H)</label>
             <input id="f_doc" placeholder="VD: Công văn số 123/UBND-VP ngày…">
           </div>
+          <div class="fg span2">
+            <label>📎 Tải văn bản đính kèm</label>
+            <div class="file-box">
+              <input id="f_file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip,.rar">
+              <button type="button" id="btnClearFile" class="btn-sm hide" title="Bỏ tệp đã chọn">✕</button>
+              <span id="fileInfo" class="file-hint">≤ 15MB</span>
+            </div>
+          </div>
+
           <div class="fg">
             <label>Nguồn giao việc (Cột I)</label>
             <select id="f_src"></select>
@@ -174,17 +211,6 @@ td.doc a:hover{text-decoration:underline}
             <label>Loại luồng (Cột J)</label>
             <select id="f_flow"></select>
           </div>
-
-          <!-- Ô TẢI VĂN BẢN LÊN GOOGLE DRIVE -->
-          <div class="fg full">
-            <label>📎 Tải văn bản đính kèm lên Google Drive (tự tạo &amp; ghi nhớ thư mục theo Phòng/Ban, tự gắn ngày vào tên file)</label>
-            <div class="file-box">
-              <input id="f_file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip,.rar">
-              <button type="button" id="btnClearFile" class="btn-sm hide">✕ Bỏ file</button>
-              <span id="fileInfo" class="file-hint">Tối đa 15MB · Tự lưu vào thư mục của phòng ban đã chọn và gắn link vào cột Văn bản</span>
-            </div>
-          </div>
-
           <div class="fg">
             <label>Lãnh đạo phụ trách (Cột L)</label>
             <input id="f_lead" list="leadList" placeholder="Nhập hoặc chọn lãnh đạo…">
@@ -194,7 +220,8 @@ td.doc a:hover{text-decoration:underline}
             <label>Hạn hoàn thành (Cột M)</label>
             <input id="f_due" type="date">
           </div>
-          <div class="fg span2">
+
+          <div class="fg full">
             <label>Người thực hiện / Ghi chú (Cột R)</label>
             <input id="f_gc" placeholder="Tên cán bộ trực tiếp thực hiện hoặc ghi chú…">
           </div>
@@ -249,11 +276,11 @@ td.doc a:hover{text-decoration:underline}
       <input type="hidden" id="r_dept">
       <input type="hidden" id="r_row">
       <div class="fgrid">
-        <div class="fg">
+        <div class="fg span2">
           <label>Trạng thái (Cột B) <b class="req">*</b></label>
           <select id="r_st" required></select>
         </div>
-        <div class="fg">
+        <div class="fg span2">
           <label>Người thực hiện / Ghi chú (Cột R)</label>
           <input id="r_gc" placeholder="Cán bộ thực hiện…">
         </div>
@@ -267,7 +294,7 @@ td.doc a:hover{text-decoration:underline}
         </div>
       </div>
       <div class="actions">
-        <button type="submit" id="btnSaveRes" class="btn-ok">✅ Lưu kết quả</button>
+        <button type="submit" id="btnSaveRes" class="btn-ok">Lưu kết quả</button>
         <button type="button" id="btnCancelRes">Hủy</button>
       </div>
     </form>
@@ -311,6 +338,14 @@ td.doc a:hover{text-decoration:underline}
           <label>Văn bản / Chỉ đạo (Cột H)</label>
           <input id="e_doc">
         </div>
+        <div class="fg span2">
+          <label>📎 Tải văn bản đính kèm</label>
+          <div class="file-box">
+            <input id="e_file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip,.rar">
+            <span id="e_fileInfo" class="file-hint">Tùy chọn</span>
+          </div>
+        </div>
+
         <div class="fg">
           <label>Nguồn giao việc (Cột I)</label>
           <select id="e_src"></select>
@@ -319,15 +354,6 @@ td.doc a:hover{text-decoration:underline}
           <label>Loại luồng (Cột J)</label>
           <select id="e_flow"></select>
         </div>
-
-        <div class="fg full">
-          <label>📎 Tải / thay thế văn bản đính kèm (tùy chọn)</label>
-          <div class="file-box">
-            <input id="e_file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip,.rar">
-            <span id="e_fileInfo" class="file-hint">Để trống nếu giữ nguyên văn bản cũ</span>
-          </div>
-        </div>
-
         <div class="fg">
           <label>Lãnh đạo phụ trách (Cột L)</label>
           <input id="e_lead" list="leadList">
@@ -336,7 +362,8 @@ td.doc a:hover{text-decoration:underline}
           <label>Hạn hoàn thành (Cột M)</label>
           <input id="e_due" type="date">
         </div>
-        <div class="fg span2">
+
+        <div class="fg full">
           <label>Người thực hiện / Ghi chú (Cột R)</label>
           <input id="e_gc">
         </div>
@@ -352,7 +379,7 @@ td.doc a:hover{text-decoration:underline}
       </div>
 
       <div class="actions">
-        <button type="submit" id="btnSaveEdit" class="btn-ok">💾 Lưu thay đổi</button>
+        <button type="submit" id="btnSaveEdit" class="btn-ok">Lưu thay đổi</button>
         <button type="button" id="btnCancelEdit">Hủy</button>
       </div>
     </form>
@@ -362,7 +389,6 @@ td.doc a:hover{text-decoration:underline}
 <div id="toast"></div>
 
 <script>
-/* ===== CẤU HÌNH KẾT NỐI ĐỒNG BỘ VỚI DONGNGAC.CONGVIEC.CLOUD ===== */
 const SHEET_ID = "1RvTSYb_6jv9vCVjSKv_NrQ3eBeX0cwpVy76eZhPeqlY";
 const API_URL  = "https://script.google.com/macros/s/AKfycbx2znqxcdguovjDAg8OLYjdO7lCNXbOqFjTOq8JnCzEQPfzfr88DEDZbb1MBDQePoneqg/exec";
 const MAX_FILE_MB = 15;
@@ -463,11 +489,9 @@ function updateStatus() {
   const d = el("dept").value || "Toàn phường";
   const m = el("month").value;
   const mText = m ? `Tháng ${m}` : "Tất cả các tháng";
-  const tabBtn = document.querySelector(".tabs button.on");
-  const tabName = tabBtn ? tabBtn.innerText : "";
   const now = new Date();
   const ts = now.toLocaleTimeString("vi-VN") + " " + now.toLocaleDateString("vi-VN");
-  el("statusText").innerHTML = `Đang làm việc: <b>${esc(d)}</b> · <b>${mText}</b> · ${esc(tabName)} · Đồng bộ lúc: ${ts}`;
+  el("statusText").innerHTML = `Đang xem: <b>${esc(d)}</b> · <b>${mText}</b> · Đồng bộ lúc: ${ts}`;
   el("statusBar").classList.remove("hide");
 }
 
@@ -475,7 +499,6 @@ function fillSelects() {
   el("dept").innerHTML = '<option value="">Toàn phường (10 phòng ban)</option>' + DEPTS.map(d => `<option>${esc(d)}</option>`).join("");
   el("f_dept").innerHTML = DEPTS.map(d => `<option>${esc(d)}</option>`).join("");
 
-  // Droplist Tháng trên thanh lọc: có "Tất cả" + Tháng 12 xuống Tháng 1, mặc định tháng hiện tại
   const moDescHtml = Array.from({length: 12}, (_, i) => {
     const mv = 12 - i;
     return `<option value="${mv}">Tháng ${mv}</option>`;
@@ -517,7 +540,6 @@ function populateLeadSuggestions() {
   el("leadList").innerHTML = leads.map(l => `<option value="${esc(l)}"></option>`).join("");
 }
 
-/* Gọi API Apps Script */
 async function fetchRows(force = false) {
   el("loadingOverlay").style.display = "flex";
   showAlert("");
@@ -561,10 +583,9 @@ function renderDocCell(x) {
   return label;
 }
 
-/* Render danh sách & KPI (Sắp xếp từ Tháng 12 xuống Tháng 1) */
 function renderList() {
   const d = el("dept").value;
-  const mVal = el("month").value; // "" = Tất cả các tháng
+  const mVal = el("month").value;
   const m = mVal ? +mVal : 0;
   const s = el("fltSt").value;
   const q = el("q").value.trim().toLowerCase();
@@ -586,60 +607,57 @@ function renderList() {
   el("countLbl").textContent = `Hiển thị ${Math.min(rs.length, 300)} / ${rs.length} công việc (Tháng 12 → Tháng 1)`;
 
   el("taskTbl").innerHTML =
-    `<thead><tr><th>Phòng ban</th><th class="c">Tháng/Tuần</th><th>Nội dung / Nhiệm vụ</th><th>Văn bản</th><th>Lãnh đạo</th><th class="c">Hạn</th><th>Trạng thái (đổi nhanh)</th><th class="c">Dòng</th><th class="c">Kết quả</th></tr></thead><tbody>` +
+    `<thead><tr><th>Phòng ban</th><th class="c">Tháng/Tuần</th><th>Nội dung / Nhiệm vụ</th><th>Văn bản</th><th>Lãnh đạo</th><th class="c">Hạn</th><th>Trạng thái</th><th class="c">Kết quả</th></tr></thead><tbody>` +
     (rs.slice(0, 300).map(x => `
       <tr>
         <td><b>${esc(x.d)}</b></td>
         <td class="c"><b>T${x.m}</b>/Tuần ${x.w}</td>
-        <td class="tx">${esc(x.tx)}${x.kq ? `<div style="font-size:12px;color:var(--mu);margin-top:3px">KQ: ${esc(x.kq)}</div>` : ""}</td>
+        <td>${esc(x.tx)}${x.kq ? `<div style="font-size:11.5px;color:var(--mu);margin-top:3px">KQ: ${esc(x.kq)}</div>` : ""}</td>
         <td class="doc">${renderDocCell(x)}</td>
-        <td style="white-space:nowrap">${esc(x.lead || "")}</td>
+        <td>${esc(x.lead || "")}</td>
         <td class="c">${esc(x.due || "")}</td>
         <td>
           <select class="st-sel st-${x.st}" data-dept="${esc(x.d)}" data-row="${x.r}" onchange="quickStatus(this)">
             ${ST.map((st, idx) => `<option value="${idx}"${idx === x.st ? " selected" : ""}>${st[0]}</option>`).join("")}
           </select>
         </td>
-        <td class="c" style="color:var(--mu)">${x.r || ""}</td>
         <td class="c">
           <div class="act-cell">
-            <button type="button" class="btn-sm btn-ok" onclick="openResult('${esc(x.d)}', ${x.r})" title="Cập nhật nhanh kết quả & tiến độ">✅ Cập nhật</button>
-            <button type="button" class="btn-sm" onclick="openEdit('${esc(x.d)}', ${x.r})" title="Sửa toàn bộ thông tin">✏️ Sửa</button>
-            <button type="button" class="btn-sm btn-nd" onclick="deleteRow('${esc(x.d)}', ${x.r})" title="Xóa dòng">🗑</button>
+            <button type="button" class="act-btn act-upd" onclick="openResult('${esc(x.d)}', ${x.r})" title="Cập nhật kết quả & tiến độ">Cập nhật</button>
+            <button type="button" class="act-btn act-edt" onclick="openEdit('${esc(x.d)}', ${x.r})" title="Sửa thông tin">Sửa</button>
+            <button type="button" class="act-btn act-del" onclick="deleteRow('${esc(x.d)}', ${x.r})" title="Xóa công việc">Xoá</button>
           </div>
         </td>
       </tr>
-    `).join("") || `<tr><td colspan="9" class="c" style="color:var(--mu);padding:18px">Chưa có công việc nào trong bộ lọc hiện tại</td></tr>`) +
+    `).join("") || `<tr><td colspan="8" class="c" style="color:var(--mu);padding:18px">Chưa có công việc nào trong bộ lọc hiện tại</td></tr>`) +
     `</tbody>`;
 }
 
 function renderRecent() {
   el("recentTbl").innerHTML =
-    `<thead><tr><th>Phòng ban</th><th class="c">Tháng/Tuần</th><th>Nội dung</th><th>Văn bản</th><th>Lãnh đạo</th><th class="c">Hạn</th><th>Trạng thái</th><th class="c">Dòng Sheet</th></tr></thead><tbody>` +
+    `<thead><tr><th>Phòng ban</th><th class="c">Tháng/Tuần</th><th>Nội dung</th><th>Văn bản</th><th>Lãnh đạo</th><th class="c">Hạn</th><th>Trạng thái</th></tr></thead><tbody>` +
     (RECENT.length ? RECENT.map(x => `
       <tr>
         <td><b>${esc(x.d)}</b></td>
         <td class="c">T${x.m}/Tuần ${x.w}</td>
-        <td class="tx">${esc(x.tx)}</td>
+        <td>${esc(x.tx)}</td>
         <td class="doc">${renderDocCell(x)}</td>
         <td>${esc(x.lead || "")}</td>
         <td class="c">${esc(x.due || "")}</td>
         <td>${ST[x.st][0]}</td>
-        <td class="c">${x.r || ""}</td>
       </tr>
-    `).join("") : `<tr><td colspan="8" class="c" style="color:var(--mu);padding:14px">Chưa có công việc nào được thêm trong phiên này</td></tr>`) +
+    `).join("") : `<tr><td colspan="7" class="c" style="color:var(--mu);padding:14px">Chưa có công việc nào được thêm trong phiên này</td></tr>`) +
     `</tbody>`;
 }
 
-/* Hiển thị tên tệp khi chọn file */
 el("f_file").onchange = () => {
   const f = el("f_file").files[0];
   if (f) {
     const mb = (f.size / (1024 * 1024)).toFixed(2);
-    el("fileInfo").textContent = `Đã chọn: ${f.name} (${mb} MB)`;
+    el("fileInfo").textContent = `${mb} MB`;
     el("btnClearFile").classList.remove("hide");
   } else {
-    el("fileInfo").textContent = "Tối đa 15MB · Tự lưu vào thư mục của phòng ban đã chọn và gắn link vào cột Văn bản";
+    el("fileInfo").textContent = "≤ 15MB";
     el("btnClearFile").classList.add("hide");
   }
 };
@@ -648,7 +666,6 @@ el("btnClearFile").onclick = () => {
   el("f_file").onchange();
 };
 
-/* Thêm công việc mới */
 el("addForm").onsubmit = async e => {
   e.preventDefault();
   const btn = el("btnSubmit");
@@ -671,7 +688,7 @@ el("addForm").onsubmit = async e => {
 
   try {
     const filePayload = await readFileAsPayload(el("f_file"));
-    btn.textContent = filePayload ? "Đang tải văn bản lên Drive & lưu…" : "Đang lưu vào Sheet…";
+    btn.textContent = filePayload ? "Đang tải văn bản & lưu…" : "Đang lưu vào Sheet…";
 
     const res = await postAction({
       action: "add",
@@ -701,9 +718,9 @@ el("addForm").onsubmit = async e => {
     el("f_file").onchange();
     el("f_tx").focus();
 
-    const extraMsg = res.fileName ? ` · Đã lưu file "${res.fileName}" vào thư mục ${dept}` : "";
-    toast(`Đã lưu dòng ${res.row} (${res.sheetName})${extraMsg} ✓`, "ok");
-    el("submitHint").textContent = `Vừa lưu thành công dòng ${res.row} lúc ${new Date().toLocaleTimeString("vi-VN")}${extraMsg}`;
+    const extraMsg = res.fileName ? ` · Đã lưu file "${res.fileName}"` : "";
+    toast(`Đã lưu (${res.sheetName})${extraMsg} ✓`, "ok");
+    el("submitHint").textContent = `Vừa lưu thành công lúc ${new Date().toLocaleTimeString("vi-VN")}${extraMsg}`;
   } catch (err) {
     showAlert(err.message, "err");
     toast("Lưu thất bại!", "err");
@@ -723,7 +740,6 @@ el("btnReset").onclick = () => {
   el("f_file").onchange();
 };
 
-/* Đổi trạng thái nhanh ngay trên bảng */
 async function quickStatus(sel) {
   const dept = sel.dataset.dept;
   const row = +sel.dataset.row;
@@ -737,7 +753,7 @@ async function quickStatus(sel) {
     if (item) item.st = newSt;
     sel.className = "st-sel st-" + newSt;
     renderList();
-    toast(`Đã cập nhật trạng thái dòng ${row} ✓`, "ok");
+    toast("Đã cập nhật trạng thái ✓", "ok");
   } catch (err) {
     sel.value = oldSt;
     showAlert(err.message, "err");
@@ -747,11 +763,10 @@ async function quickStatus(sel) {
   }
 }
 
-/* Modal CẬP NHẬT KẾT QUẢ nhanh (cạnh nút Sửa) */
 function openResult(dept, row) {
   const item = ROWS.find(x => x.d === dept && x.r === row);
   if (!item) return;
-  el("resTitle").textContent = `Cập nhật kết quả – ${dept} (Dòng ${row})`;
+  el("resTitle").textContent = `Cập nhật kết quả – ${dept}`;
   el("resPreview").innerHTML = `<b>T${item.m}/Tuần ${item.w}:</b> ${esc(item.tx)}${item.due ? `<br><span style="color:var(--mu)">Hạn: ${esc(item.due)}</span>` : ""}`;
   el("r_dept").value = dept;
   el("r_row").value = row;
@@ -790,21 +805,20 @@ el("resultForm").onsubmit = async e => {
     if (item) Object.assign(item, { st, kq, ly, gc });
     renderList();
     closeResult();
-    toast(`Đã cập nhật kết quả dòng ${row} (${dept}) ✓`, "ok");
+    toast(`Đã cập nhật kết quả (${dept}) ✓`, "ok");
   } catch (err) {
     showAlert(err.message, "err");
     toast("Cập nhật kết quả thất bại!", "err");
   } finally {
     btn.disabled = false;
-    btn.textContent = "✅ Lưu kết quả";
+    btn.textContent = "Lưu kết quả";
   }
 };
 
-/* Modal SỬA CHI TIẾT */
 function openEdit(dept, row) {
   const item = ROWS.find(x => x.d === dept && x.r === row);
   if (!item) return;
-  el("editTitle").textContent = `Sửa thông tin công việc – ${dept} (Dòng ${row})`;
+  el("editTitle").textContent = `Sửa thông tin công việc – ${dept}`;
   el("e_dept_orig").value = dept;
   el("e_row").value = row;
   el("e_dept").value = dept;
@@ -821,7 +835,7 @@ function openEdit(dept, row) {
   el("e_ly").value = item.ly || "";
   el("e_gc").value = item.gc || "";
   el("e_file").value = "";
-  el("e_fileInfo").textContent = item.docUrl ? "Đang có tệp đính kèm · Chọn tệp mới nếu muốn thay thế" : "Để trống nếu không tải tệp mới";
+  el("e_fileInfo").textContent = item.docUrl ? "Có tệp" : "Tùy chọn";
   el("editModal").classList.remove("hide");
 }
 function closeEdit() { el("editModal").classList.add("hide"); }
@@ -872,25 +886,24 @@ el("editForm").onsubmit = async e => {
     renderList();
     populateLeadSuggestions();
     closeEdit();
-    toast(`Đã lưu thay đổi dòng ${row} (${dept}) ✓`, "ok");
+    toast(`Đã lưu thay đổi (${dept}) ✓`, "ok");
   } catch (err) {
     showAlert(err.message, "err");
     toast("Cập nhật thất bại!", "err");
   } finally {
     btn.disabled = false;
-    btn.textContent = "💾 Lưu thay đổi";
+    btn.textContent = "Lưu thay đổi";
   }
 };
 
-/* Xóa dòng */
 async function deleteRow(dept, row) {
   const item = ROWS.find(x => x.d === dept && x.r === row);
   const preview = item ? item.tx.slice(0, 80) : "";
-  if (!confirm(`Xác nhận XÓA công việc tại dòng ${row} của "${dept}"?\n\n"${preview}"\n\nHành động này sẽ xóa trực tiếp dòng trên Google Sheet.`)) return;
+  if (!confirm(`Xác nhận XÓA công việc của "${dept}"?\n\n"${preview}"\n\nHành động này sẽ xóa trực tiếp dòng trên Google Sheet.`)) return;
 
   try {
     await postAction({ action: "delete", dept, row });
-    toast(`Đã xóa dòng ${row} (${dept}) ✓`, "ok");
+    toast(`Đã xóa công việc (${dept}) ✓`, "ok");
     await fetchRows(true);
   } catch (err) {
     showAlert(err.message, "err");
@@ -898,7 +911,6 @@ async function deleteRow(dept, row) {
   }
 }
 
-/* Sự kiện điều khiển */
 fillSelects();
 
 el("dept").onchange = () => {
