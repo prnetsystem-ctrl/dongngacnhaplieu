@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhập liệu công việc – UBND Phường Đông Ngạc 2026</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#1d2433;--mu:#667085;--bd:#e3e8ef;--pr:#1e4fa3;--ok:#2e9e5b;--late:#e08a00;--nd:#d6453d;--pe:#7a8599}
+@media (prefers-color-scheme:dark){:root{--bg:#12161f;--card:#1b2130;--tx:#e8ecf4;--mu:#97a1b5;--bd:#2c3446;--pr:#6f9bf0}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:#1e4fa3;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+header h1{margin:0;font-size:18px}
+header p{margin:2px 0 0;opacity:.85;font-size:12px}
+header a.lnk{color:#fff;text-decoration:none;font-size:12px;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.28)}
+header a.lnk:hover{background:rgba(255,255,255,.26)}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:1000;box-shadow:0 2px 4px rgba(0,0,0,.05)}
+select,input,textarea,button{padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+textarea{resize:vertical;min-height:74px;width:100%}
+button{cursor:pointer}
+.btn-pr{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
+.btn-pr:hover{filter:brightness(1.08)}
+.btn-ok{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600}
+.btn-ok:hover{filter:brightness(1.06)}
+.btn-nd{background:var(--nd);color:#fff;border-color:var(--nd);font-weight:600}
+.btn-nd:hover{filter:brightness(1.08)}
+.btn-sm{padding:4px 8px;font-size:12px;border-radius:6px}
+.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.tabs button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+
+main{padding:16px 20px;max-width:1240px;margin:auto;position:relative;min-height:65vh}
+
+#loadingOverlay{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:110px;z-index:999;text-align:center}
+.spinner{width:46px;height:46px;border:5px solid #e3e8ef;border-top:5px solid #1e4fa3;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:16px}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+#loadingOverlay h2{color:#0d47a1;margin:0 0 8px;font-size:17px;font-weight:600}
+#loadingOverlay p{color:#667085;margin:0;font-size:13px}
+
+.status-bar{margin-bottom:14px;padding:8px 14px;background:#fff3e0;border-left:4px solid #ff9800;border-radius:4px;font-size:13px;color:#333;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.status-bar span.dot{color:#ff9800;font-size:16px;line-height:1}
+.note{border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:14px;background:#fff7e0;color:#6b5200;border:1px solid #f1dc9a}
+.note.ok{background:#e6f6ec;color:#1d5c37;border-color:#b6e2c5}
+.note.err{background:#fdecec;color:#8a1c17;border-color:#f5bcbc}
+
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.full{grid-column:1 / -1}
+.fg.span2{grid-column:span 2}
+@media (max-width:700px){.fg.span2{grid-column:1 / -1}}
+.fg label{font-size:12px;font-weight:600;color:var(--mu)}
+.fg label b.req{color:var(--nd)}
+.fg input,.fg select,.fg textarea{width:100%}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px}
+.k{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;border-top:3px solid var(--c)}
+.k small{color:var(--mu);font-size:12px}.k b{display:block;font-size:22px}
+
+.sc{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:600;background:var(--bg);white-space:nowrap}
+td.c,th.c{text-align:center;white-space:nowrap}
+td.tx{min-width:220px;max-width:360px;word-wrap:break-word}
+td.doc{min-width:140px;max-width:220px;word-wrap:break-word}
+.st-sel{padding:4px 6px;font-size:12px;border-radius:6px;font-weight:600}
+.st-0{border-color:var(--ok);color:var(--ok)}
+.st-1{border-color:var(--late);color:var(--late)}
+.st-2{border-color:var(--nd);color:var(--nd)}
+.st-3{border-color:var(--pe);color:var(--pe)}
+.act-cell{display:flex;gap:5px;white-space:nowrap}
+
+.hide{display:none !important}
+
+/* Modal chỉnh sửa */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:2000;padding:16px}
+.modal{background:var(--card);border:1px solid var(--bd);border-radius:12px;max-width:860px;width:100%;max-height:90vh;overflow-y:auto;padding:18px 20px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--bd)}
+.modal-hd h3{margin:0;font-size:16px}
+
+/* Toast thông báo */
+#toast{position:fixed;right:20px;bottom:20px;z-index:3000;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;color:#fff;background:#1d2433;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:translateY(10px);transition:all .22s ease;pointer-events:none}
+#toast.show{opacity:1;transform:translateY(0)}
+#toast.ok{background:var(--ok)}
+#toast.err{background:var(--nd)}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Cổng nhập liệu công việc – UBND Phường Đông Ngạc 2026</h1>
+    <p>Nhập và cập nhật trực tiếp vào 10 tab phòng ban của Sổ theo dõi tiến độ công việc</p>
+  </div>
+  <a class="lnk" href="https://dongngac.congviec.cloud" target="_blank" rel="noopener">↗ Mở trang Báo cáo tổng hợp</a>
+</header>
+
+<div class="bar">
+  <label>Phòng ban <select id="dept"></select></label>
+  <label>Tháng <select id="month"></select></label>
+  <button id="reload" title="Tải lại dữ liệu mới nhất từ Google Sheet">↻ Tải lại</button>
+  <div class="tabs" id="tabs">
+    <button data-t="add" class="on">➕ Nhập công việc mới</button>
+    <button data-t="list">📋 Danh sách &amp; Cập nhật</button>
+  </div>
+</div>
+
+<main>
+  <div id="loadingOverlay">
+    <div class="spinner"></div>
+    <h2>Đang kết nối dữ liệu từ Google Sheet…</h2>
+    <p>Vui lòng đợi vài giây</p>
+  </div>
+
+  <div id="statusBar" class="status-bar hide">
+    <span class="dot">●</span>
+    <span id="statusText"></span>
+  </div>
+  <div id="alertBox" class="note hide"></div>
+
+  <!-- TAB 1: NHẬP CÔNG VIỆC MỚI -->
+  <section id="add">
+    <div class="card">
+      <h3>
+        <span>Thêm công việc mới vào Sổ theo dõi</span>
+        <span style="font-size:12px;font-weight:400;color:var(--mu)">Dữ liệu sẽ ghi trực tiếp vào tab phòng ban tương ứng (1 → 10)</span>
+      </h3>
+      <form id="addForm">
+        <div class="fgrid">
+          <div class="fg">
+            <label>Phòng ban / Đơn vị (Tab Sheet) <b class="req">*</b></label>
+            <select id="f_dept" required></select>
+          </div>
+          <div class="fg">
+            <label>Tháng (Cột E) <b class="req">*</b></label>
+            <select id="f_mo" required></select>
+          </div>
+          <div class="fg">
+            <label>Tuần (Cột F) <b class="req">*</b></label>
+            <select id="f_wk" required></select>
+          </div>
+          <div class="fg">
+            <label>Trạng thái (Cột B) <b class="req">*</b></label>
+            <select id="f_st" required></select>
+          </div>
+
+          <div class="fg full">
+            <label>Nội dung / Nhiệm vụ được giao (Cột G) <b class="req">*</b></label>
+            <textarea id="f_tx" required placeholder="Nhập nội dung nhiệm vụ cụ thể…"></textarea>
+          </div>
+
+          <div class="fg span2">
+            <label>Văn bản / Chỉ đạo (Cột H)</label>
+            <input id="f_doc" placeholder="VD: Công văn số 123/UBND-VP ngày…">
+          </div>
+          <div class="fg">
+            <label>Nguồn giao việc (Cột I)</label>
+            <select id="f_src"></select>
+          </div>
+          <div class="fg">
+            <label>Loại luồng (Cột J)</label>
+            <select id="f_flow"></select>
+          </div>
+
+          <div class="fg">
+            <label>Lãnh đạo phụ trách (Cột L)</label>
+            <input id="f_lead" list="leadList" placeholder="Nhập hoặc chọn lãnh đạo…">
+            <datalist id="leadList"></datalist>
+          </div>
+          <div class="fg">
+            <label>Hạn hoàn thành (Cột M)</label>
+            <input id="f_due" type="date">
+          </div>
+          <div class="fg span2">
+            <label>Người thực hiện / Ghi chú (Cột R)</label>
+            <input id="f_gc" placeholder="Tên cán bộ trực tiếp thực hiện hoặc ghi chú…">
+          </div>
+
+          <div class="fg span2">
+            <label>Tiến độ / Kết quả thực hiện (Cột O)</label>
+            <textarea id="f_kq" placeholder="Mô tả tiến độ hoặc kết quả đã thực hiện…"></textarea>
+          </div>
+          <div class="fg span2">
+            <label>Lý do chưa hoàn thành (Cột Q)</label>
+            <textarea id="f_ly" placeholder="Ghi rõ lý do nếu công việc chưa hoàn thành / quá hạn…"></textarea>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="btnSubmit" class="btn-pr">💾 Lưu công việc vào Sheet</button>
+          <button type="button" id="btnReset">↺ Xóa trắng form</button>
+          <span id="submitHint" style="font-size:12px;color:var(--mu)"></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Các công việc vừa nhập trong phiên này</h3>
+      <div class="sc"><table id="recentTbl"></table></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DANH SÁCH & CẬP NHẬT -->
+  <section id="list" class="hide">
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+        <select id="fltSt"><option value="">Tất cả trạng thái</option></select>
+        <input id="q" placeholder="Tìm theo nội dung, văn bản, lãnh đạo, người thực hiện…" style="flex:1;min-width:220px">
+        <span id="countLbl" style="font-size:12px;color:var(--mu)"></span>
+      </div>
+      <div class="sc"><table id="taskTbl"></table></div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL SỬA CÔNG VIỆC -->
+<div id="editModal" class="modal-bg hide">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3 id="editTitle">Cập nhật công việc</h3>
+      <button type="button" id="closeModal" class="btn-sm">✕ Đóng</button>
+    </div>
+    <form id="editForm">
+      <input type="hidden" id="e_dept_orig">
+      <input type="hidden" id="e_row">
+      <div class="fgrid">
+        <div class="fg">
+          <label>Phòng ban (Tab Sheet)</label>
+          <input id="e_dept" readonly style="background:var(--bg)">
+        </div>
+        <div class="fg">
+          <label>Tháng (Cột E) <b class="req">*</b></label>
+          <select id="e_mo" required></select>
+        </div>
+        <div class="fg">
+          <label>Tuần (Cột F) <b class="req">*</b></label>
+          <select id="e_wk" required></select>
+        </div>
+        <div class="fg">
+          <label>Trạng thái (Cột B) <b class="req">*</b></label>
+          <select id="e_st" required></select>
+        </div>
+
+        <div class="fg full">
+          <label>Nội dung / Nhiệm vụ (Cột G) <b class="req">*</b></label>
+          <textarea id="e_tx" required></textarea>
+        </div>
+
+        <div class="fg span2">
+          <label>Văn bản / Chỉ đạo (Cột H)</label>
+          <input id="e_doc">
+        </div>
+        <div class="fg">
+          <label>Nguồn giao việc (Cột I)</label>
+          <select id="e_src"></select>
+        </div>
+        <div class="fg">
+          <label>Loại luồng (Cột J)</label>
+          <select id="e_flow"></select>
+        </div>
+
+        <div class="fg">
+          <label>Lãnh đạo phụ trách (Cột L)</label>
+          <input id="e_lead" list="leadList">
+        </div>
+        <div class="fg">
+          <label>Hạn hoàn thành (Cột M)</label>
+          <input id="e_due" type="date">
+        </div>
+        <div class="fg span2">
+          <label>Người thực hiện / Ghi chú (Cột R)</label>
+          <input id="e_gc">
+        </div>
+
+        <div class="fg span2">
+          <label>Tiến độ / Kết quả (Cột O)</label>
+          <textarea id="e_kq"></textarea>
+        </div>
+        <div class="fg span2">
+          <label>Lý do chưa hoàn thành (Cột Q)</label>
+          <textarea id="e_ly"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="btnSaveEdit" class="btn-ok">💾 Lưu thay đổi</button>
+        <button type="button" id="btnCancelEdit">Hủy</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ===== CẤU HÌNH KẾT NỐI ĐỒNG BỘ VỚI DONGNGAC.CONGVIEC.CLOUD ===== */
+const SHEET_ID = "1RvTSYb_6jv9vCVjSKv_NrQ3eBeX0cwpVy76eZhPeqlY";
+const API_URL  = "https://script.google.com/macros/s/AKfycbx2znqxcdguovjDAg8OLYjdO7lCNXbOqFjTOq8JnCzEQPfzfr88DEDZbb1MBDQePoneqg/exec";
+
+const TABS = [
+  ["VP HĐND-UBND", "1. VP HĐND-UBND"],
+  ["Phòng Kinh tế", "2. Phòng Kinh tế"],
+  ["Phòng HT-ĐT-MT", "3. Phòng HT-ĐT-MT"],
+  ["Phòng VH-XH", "4. Phòng VH-XH"],
+  ["Phòng Nội Vụ", "5. Phòng Nội Vụ"],
+  ["Ban CHQS", "6. Ban CHQS"],
+  ["CAP", "7. CAP"],
+  ["Trạm Y Tế", "8. Trạm Y Tế"],
+  ["Ban QL dự án", "9. Ban QL dự án"],
+  ["TT VHTT&TT", "10. TT VHTT&TT"]
+];
+const DEPTS = TABS.map(t => t[0]);
+const ST = [
+  ["Hoàn thành", "var(--ok)"],
+  ["Hoàn thành quá hạn", "var(--late)"],
+  ["Chưa hoàn thành", "var(--nd)"],
+  ["Đang chờ xử lý", "var(--pe)"]
+];
+const SRC = ["Sở, ban, ngành", "Thành phố", "Thành uỷ", "Trung ương", "Đảng uỷ", "Các đơn vị khác"];
+const FLOW = [
+  ["CV", "Công văn"],
+  ["XLVB", "Phiếu XLVB"],
+  ["TKL", "Theo kết luận"],
+  ["CTCT", "CT công tác"]
+];
+
+let ROWS = [];
+let RECENT = [];
+const el = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const getCurrentWeek = () => Math.min(5, Math.ceil(new Date().getDate() / 7));
+
+/* Chuyển đổi ngày giữa dd/mm/yyyy (Sheet) và yyyy-mm-dd (input type=date) */
+function isoToVn(iso) {
+  if (!iso) return "";
+  const p = iso.split("-");
+  return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+}
+function vnToIso(vn) {
+  const m = /(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(String(vn || ""));
+  if (!m) return "";
+  const y = +m[3] < 100 ? +m[3] + 2000 : +m[3];
+  return `${y}-${String(m[2]).padStart(2,"0")}-${String(m[1]).padStart(2,"0")}`;
+}
+function flowLabel(code) {
+  const f = FLOW.find(x => x[0] === code || x[1].toLowerCase() === String(code||"").toLowerCase());
+  return f ? f[1] : "Công văn";
+}
+function flowCode(val) {
+  const f = FLOW.find(x => x[0] === val || x[1].toLowerCase() === String(val||"").toLowerCase());
+  return f ? f[0] : "CV";
+}
+
+let toastTimer = null;
+function toast(msg, type = "ok") {
+  const t = el("toast");
+  t.textContent = msg;
+  t.className = "show " + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ""; }, 3200);
+}
+
+function showAlert(msg, type = "") {
+  const box = el("alertBox");
+  if (!msg) { box.className = "note hide"; return; }
+  box.className = "note " + type;
+  box.textContent = msg;
+}
+
+function updateStatus() {
+  const d = el("dept").value || "Toàn phường";
+  const m = el("month").value;
+  const tabBtn = document.querySelector(".tabs button.on");
+  const tabName = tabBtn ? tabBtn.innerText : "";
+  const now = new Date();
+  const ts = now.toLocaleTimeString("vi-VN") + " " + now.toLocaleDateString("vi-VN");
+  el("statusText").innerHTML = `Đang làm việc: <b>${esc(d)}</b> · <b>Tháng ${m}</b> · ${esc(tabName)} · Đồng bộ lúc: ${ts}`;
+  el("statusBar").classList.remove("hide");
+}
+
+function fillSelects() {
+  el("dept").innerHTML = '<option value="">Toàn phường (10 phòng ban)</option>' + DEPTS.map(d => `<option>${esc(d)}</option>`).join("");
+  el("f_dept").innerHTML = DEPTS.map(d => `<option>${esc(d)}</option>`).join("");
+
+  const moHtml = Array.from({length: 12}, (_, i) => `<option value="${i+1}">Tháng ${i+1}</option>`).join("");
+  el("month").innerHTML = moHtml;
+  el("f_mo").innerHTML = moHtml;
+  el("e_mo").innerHTML = moHtml;
+
+  const wkHtml = Array.from({length: 5}, (_, i) => `<option value="${i+1}">Tuần ${i+1}</option>`).join("");
+  el("f_wk").innerHTML = wkHtml;
+  el("e_wk").innerHTML = wkHtml;
+
+  const stHtml = ST.map((x, i) => `<option value="${i}">${x[0]}</option>`).join("");
+  el("f_st").innerHTML = stHtml;
+  el("e_st").innerHTML = stHtml;
+  el("fltSt").innerHTML = '<option value="">Tất cả trạng thái</option>' + stHtml;
+
+  const srcHtml = SRC.map(x => `<option>${esc(x)}</option>`).join("");
+  el("f_src").innerHTML = srcHtml;
+  el("e_src").innerHTML = srcHtml;
+
+  const flHtml = FLOW.map(([c, l]) => `<option value="${l}">${l}</option>`).join("");
+  el("f_flow").innerHTML = flHtml;
+  el("e_flow").innerHTML = flHtml;
+
+  // Giá trị mặc định theo thời gian thực
+  const curM = new Date().getMonth() + 1;
+  const curW = getCurrentWeek();
+  el("month").value = curM;
+  el("f_mo").value = curM;
+  el("f_wk").value = curW;
+  el("f_st").value = "3"; // Mặc định: Đang chờ xử lý
+}
+
+function populateLeadSuggestions() {
+  const leads = [...new Set(ROWS.map(x => String(x.lead || "").trim()).filter(Boolean))].sort();
+  el("leadList").innerHTML = leads.map(l => `<option value="${esc(l)}"></option>`).join("");
+}
+
+/* Gọi API Apps Script */
+async function fetchRows(force = false) {
+  el("loadingOverlay").style.display = "flex";
+  showAlert("");
+  try {
+    const url = force ? `${API_URL}?refresh=1` : API_URL;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const j = await res.json();
+    ROWS = Array.isArray(j.rows) ? j.rows : [];
+    populateLeadSuggestions();
+    renderList();
+    renderRecent();
+    updateStatus();
+  } catch (err) {
+    showAlert("Không tải được dữ liệu từ Apps Script (" + err.message + "). Kiểm tra lại quyền truy cập Web App.", "err");
+  } finally {
+    el("loadingOverlay").style.display = "none";
+  }
+}
+
+async function postAction(payload) {
+  // Dùng text/plain để tránh lỗi CORS preflight với Google Apps Script
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  const text = await res.text();
+  let j;
+  try { j = JSON.parse(text); } catch (e) {
+    throw new Error("Apps Script chưa có hàm doPost() hoặc trả về HTML lỗi. Hãy cập nhật mã Apps Script và Triển khai phiên bản mới.");
+  }
+  if (!j.ok) throw new Error(j.error || "Ghi dữ liệu thất bại");
+  return j;
+}
+
+/* Render danh sách & KPI */
+function renderList() {
+  const d = el("dept").value;
+  const m = +el("month").value;
+  const s = el("fltSt").value;
+  const q = el("q").value.trim().toLowerCase();
+
+  const base = ROWS.filter(x => x.m == m && (!d || x.d === d));
+  const counts = [0, 0, 0, 0];
+  base.forEach(x => { if (counts[x.st] !== undefined) counts[x.st]++; });
+  el("kpis").innerHTML =
+    `<div class="k" style="--c:var(--pr)"><small>Tổng tháng ${m}</small><b>${base.length}</b></div>` +
+    ST.map((x, i) => `<div class="k" style="--c:${x[1]}"><small>${x[0]}</small><b>${counts[i]}</b></div>`).join("");
+
+  const rs = base.filter(x =>
+    (s === "" || String(x.st) === s) &&
+    (!q || ((x.tx||"") + " " + (x.doc||"") + " " + (x.lead||"") + " " + (x.gc||"")).toLowerCase().includes(q))
+  );
+  el("countLbl").textContent = `Hiển thị ${Math.min(rs.length, 300)} / ${rs.length} công việc`;
+
+  el("taskTbl").innerHTML =
+    `<thead><tr><th>Phòng ban</th><th class="c">Tuần</th><th>Nội dung / Nhiệm vụ</th><th>Văn bản</th><th>Lãnh đạo</th><th class="c">Hạn</th><th>Trạng thái (đổi nhanh)</th><th class="c">Dòng</th><th class="c">Thao tác</th></tr></thead><tbody>` +
+    (rs.slice(0, 300).map(x => `
+      <tr>
+        <td><b>${esc(x.d)}</b></td>
+        <td class="c">T${x.w}</td>
+        <td class="tx">${esc(x.tx)}${x.kq ? `<div style="font-size:12px;color:var(--mu);margin-top:3px">KQ: ${esc(x.kq)}</div>` : ""}</td>
+        <td class="doc">${esc(x.doc || "")}</td>
+        <td style="white-space:nowrap">${esc(x.lead || "")}</td>
+        <td class="c">${esc(x.due || "")}</td>
+        <td>
+          <select class="st-sel st-${x.st}" data-dept="${esc(x.d)}" data-row="${x.r}" onchange="quickStatus(this)">
+            ${ST.map((st, idx) => `<option value="${idx}"${idx === x.st ? " selected" : ""}>${st[0]}</option>`).join("")}
+          </select>
+        </td>
+        <td class="c" style="color:var(--mu)">${x.r || ""}</td>
+        <td class="c">
+          <div class="act-cell">
+            <button type="button" class="btn-sm" onclick="openEdit('${esc(x.d)}', ${x.r})">✏️ Sửa</button>
+            <button type="button" class="btn-sm btn-nd" onclick="deleteRow('${esc(x.d)}', ${x.r})">🗑</button>
+          </div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="9" class="c" style="color:var(--mu);padding:18px">Chưa có công việc nào trong bộ lọc hiện tại</td></tr>`) +
+    `</tbody>`;
+}
+
+function renderRecent() {
+  el("recentTbl").innerHTML =
+    `<thead><tr><th>Phòng ban</th><th class="c">Tháng/Tuần</th><th>Nội dung</th><th>Lãnh đạo</th><th class="c">Hạn</th><th>Trạng thái</th><th class="c">Dòng Sheet</th></tr></thead><tbody>` +
+    (RECENT.length ? RECENT.map(x => `
+      <tr>
+        <td><b>${esc(x.d)}</b></td>
+        <td class="c">T${x.m}/Tuần ${x.w}</td>
+        <td class="tx">${esc(x.tx)}</td>
+        <td>${esc(x.lead || "")}</td>
+        <td class="c">${esc(x.due || "")}</td>
+        <td>${ST[x.st][0]}</td>
+        <td class="c">${x.r || ""}</td>
+      </tr>
+    `).join("") : `<tr><td colspan="7" class="c" style="color:var(--mu);padding:14px">Chưa có công việc nào được thêm trong phiên này</td></tr>`) +
+    `</tbody>`;
+}
+
+/* Thêm công việc mới */
+el("addForm").onsubmit = async e => {
+  e.preventDefault();
+  const btn = el("btnSubmit");
+  btn.disabled = true;
+  btn.textContent = "Đang lưu vào Sheet…";
+  showAlert("");
+
+  const dept = el("f_dept").value;
+  const m = +el("f_mo").value;
+  const w = +el("f_wk").value;
+  const st = +el("f_st").value;
+  const tx = el("f_tx").value.trim();
+  const doc = el("f_doc").value.trim();
+  const src = el("f_src").value;
+  const flow = el("f_flow").value;
+  const lead = el("f_lead").value.trim();
+  const due = isoToVn(el("f_due").value);
+  const kq = el("f_kq").value.trim();
+  const ly = el("f_ly").value.trim();
+  const gc = el("f_gc").value.trim();
+
+  try {
+    const res = await postAction({
+      action: "add",
+      dept, m, w,
+      stText: ST[st][0],
+      tx, doc, src, flow, lead, due, kq, ly, gc
+    });
+    const newItem = { r: res.row, d: dept, m, w, st, tx, doc, src, fl: flowCode(flow), lead, due, kq, ly, gc };
+    ROWS.push(newItem);
+    RECENT.unshift(newItem);
+    renderRecent();
+    renderList();
+    populateLeadSuggestions();
+
+    // Xóa các trường nội dung để nhập tiếp nhanh, giữ nguyên Phòng ban / Tháng / Tuần
+    el("f_tx").value = "";
+    el("f_doc").value = "";
+    el("f_kq").value = "";
+    el("f_ly").value = "";
+    el("f_tx").focus();
+
+    toast(`Đã lưu vào tab "${res.sheetName}" (dòng ${res.row}) ✓`, "ok");
+    el("submitHint").textContent = `Vừa lưu thành công dòng ${res.row} lúc ${new Date().toLocaleTimeString("vi-VN")}`;
+  } catch (err) {
+    showAlert(err.message, "err");
+    toast("Lưu thất bại!", "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "💾 Lưu công việc vào Sheet";
+  }
+};
+
+el("btnReset").onclick = () => {
+  el("addForm").reset();
+  el("f_mo").value = el("month").value;
+  el("f_wk").value = getCurrentWeek();
+  el("f_st").value = "3";
+  if (el("dept").value) el("f_dept").value = el("dept").value;
+};
+
+/* Đổi trạng thái nhanh ngay trên bảng */
+async function quickStatus(sel) {
+  const dept = sel.dataset.dept;
+  const row = +sel.dataset.row;
+  const newSt = +sel.value;
+  const item = ROWS.find(x => x.d === dept && x.r === row);
+  const oldSt = item ? item.st : 0;
+
+  sel.disabled = true;
+  try {
+    await postAction({ action: "status", dept, row, stText: ST[newSt][0] });
+    if (item) item.st = newSt;
+    sel.className = "st-sel st-" + newSt;
+    renderList();
+    toast(`Đã cập nhật trạng thái dòng ${row} ✓`, "ok");
+  } catch (err) {
+    sel.value = oldSt;
+    showAlert(err.message, "err");
+    toast("Cập nhật trạng thái thất bại!", "err");
+  } finally {
+    sel.disabled = false;
+  }
+}
+
+/* Mở modal sửa chi tiết */
+function openEdit(dept, row) {
+  const item = ROWS.find(x => x.d === dept && x.r === row);
+  if (!item) return;
+  el("editTitle").textContent = `Cập nhật công việc – ${dept} (Dòng ${row})`;
+  el("e_dept_orig").value = dept;
+  el("e_row").value = row;
+  el("e_dept").value = dept;
+  el("e_mo").value = item.m;
+  el("e_wk").value = item.w;
+  el("e_st").value = item.st;
+  el("e_tx").value = item.tx || "";
+  el("e_doc").value = item.doc || "";
+  el("e_src").value = SRC.includes(item.src) ? item.src : "Các đơn vị khác";
+  el("e_flow").value = flowLabel(item.fl);
+  el("e_lead").value = item.lead || "";
+  el("e_due").value = vnToIso(item.due);
+  el("e_kq").value = item.kq || "";
+  el("e_ly").value = item.ly || "";
+  el("e_gc").value = item.gc || "";
+  el("editModal").classList.remove("hide");
+}
+
+function closeEdit() { el("editModal").classList.add("hide"); }
+el("closeModal").onclick = closeEdit;
+el("btnCancelEdit").onclick = closeEdit;
+el("editModal").onclick = e => { if (e.target === el("editModal")) closeEdit(); };
+
+el("editForm").onsubmit = async e => {
+  e.preventDefault();
+  const btn = el("btnSaveEdit");
+  btn.disabled = true;
+  btn.textContent = "Đang lưu…";
+
+  const dept = el("e_dept_orig").value;
+  const row = +el("e_row").value;
+  const m = +el("e_mo").value;
+  const w = +el("e_wk").value;
+  const st = +el("e_st").value;
+  const tx = el("e_tx").value.trim();
+  const doc = el("e_doc").value.trim();
+  const src = el("e_src").value;
+  const flow = el("e_flow").value;
+  const lead = el("e_lead").value.trim();
+  const due = isoToVn(el("e_due").value);
+  const kq = el("e_kq").value.trim();
+  const ly = el("e_ly").value.trim();
+  const gc = el("e_gc").value.trim();
+
+  try {
+    await postAction({
+      action: "update",
+      dept, row, m, w,
+      stText: ST[st][0],
+      tx, doc, src, flow, lead, due, kq, ly, gc
+    });
+    const item = ROWS.find(x => x.d === dept && x.r === row);
+    if (item) {
+      Object.assign(item, { m, w, st, tx, doc, src, fl: flowCode(flow), lead, due, kq, ly, gc });
+    }
+    renderList();
+    populateLeadSuggestions();
+    closeEdit();
+    toast(`Đã cập nhật dòng ${row} (${dept}) ✓`, "ok");
+  } catch (err) {
+    showAlert(err.message, "err");
+    toast("Cập nhật thất bại!", "err");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "💾 Lưu thay đổi";
+  }
+};
+
+/* Xóa dòng */
+async function deleteRow(dept, row) {
+  const item = ROWS.find(x => x.d === dept && x.r === row);
+  const preview = item ? item.tx.slice(0, 80) : "";
+  if (!confirm(`Xác nhận XÓA công việc tại dòng ${row} của "${dept}"?\n\n"${preview}"\n\nHành động này sẽ xóa trực tiếp dòng trên Google Sheet.`)) return;
+
+  try {
+    await postAction({ action: "delete", dept, row });
+    toast(`Đã xóa dòng ${row} (${dept}) ✓`, "ok");
+    // Tải lại từ Sheet vì số thứ tự dòng phía dưới bị dịch lên 1
+    await fetchRows(true);
+  } catch (err) {
+    showAlert(err.message, "err");
+    toast("Xóa thất bại!", "err");
+  }
+}
+
+/* Sự kiện điều khiển */
+fillSelects();
+
+el("dept").onchange = () => {
+  if (el("dept").value) el("f_dept").value = el("dept").value;
+  renderList();
+  updateStatus();
+};
+el("month").onchange = () => {
+  el("f_mo").value = el("month").value;
+  renderList();
+  updateStatus();
+};
+el("fltSt").onchange = renderList;
+el("q").oninput = renderList;
+el("reload").onclick = () => fetchRows(true);
+
+el("tabs").onclick = e => {
+  const t = e.target.dataset.t;
+  if (!t) return;
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b === e.target));
+  ["add", "list"].forEach(id => el(id).classList.toggle("hide", id !== t));
+  updateStatus();
+};
+
+fetchRows(false);
+</script>
+</body>
+</html>
