@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nhập liệu công việc – UBND Phường Đông Ngạc 2026</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--tx:#1d2433;--mu:#667085;--bd:#e3e8ef;--bd2:#cfd6e3;--pr:#1e4fa3;--ok:#2e9e5b;--late:#e08a00;--nd:#d6453d;--pe:#7a8599}
 @media (prefers-color-scheme:dark){:root{--bg:#12161f;--card:#1b2130;--tx:#e8ecf4;--mu:#97a1b5;--bd:#2c3446;--bd2:#3b465e;--pr:#6f9bf0}}
@@ -27,17 +28,30 @@ button{cursor:pointer}
 .btn-ok:hover{filter:brightness(1.06)}
 .btn-sm{padding:4px 8px;font-size:12px;border-radius:6px}
 
-/* Nút Lưu công việc & Xóa trắng form phong cách pastel nhẹ */
-.btn-save-pastel{background:#e6f6ec;color:#166534;border:1.5px solid #9ad9b4;font-weight:700;padding:8px 20px;border-radius:9px;letter-spacing:.01em;transition:all .15s ease;box-shadow:0 1px 3px rgba(22,101,52,.1)}
-.btn-save-pastel:hover:not(:disabled){background:#d0f0dc;border-color:#6cc490}
-.btn-save-pastel:disabled{opacity:.65;cursor:wait}
-.btn-reset-pastel{background:#f3f5f8;color:#475569;border:1px solid #d5dce6;font-weight:600;padding:8px 15px;border-radius:9px;transition:all .15s ease}
+/* Nút Lưu công việc màu xanh nổi bật */
+.btn-save{background:#1e4fa3;color:#fff;border:1.5px solid #183f82;font-weight:700;padding:9px 24px;border-radius:9px;letter-spacing:.01em;transition:all .15s ease;box-shadow:0 3px 10px rgba(30,79,163,.28)}
+.btn-save:hover:not(:disabled){background:#173e82;border-color:#123269;box-shadow:0 4px 14px rgba(30,79,163,.36);transform:translateY(-1px)}
+.btn-save:active:not(:disabled){transform:translateY(0)}
+.btn-save:disabled{opacity:.65;cursor:wait;transform:none}
+
+/* Nút Xuất Excel màu xanh lá cây */
+.btn-excel{background:#217346;color:#fff;border:1px solid #1b5e39;font-weight:600;padding:7px 14px;border-radius:8px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:all .15s ease;box-shadow:0 1px 4px rgba(33,115,70,.2)}
+.btn-excel:hover{background:#1a5c38;box-shadow:0 2px 8px rgba(33,115,70,.3)}
+
+.btn-reset-pastel{background:#f3f5f8;color:#475569;border:1px solid #d5dce6;font-weight:600;padding:9px 16px;border-radius:9px;transition:all .15s ease}
 .btn-reset-pastel:hover{background:#e8ecf2;color:#1e293b}
+.btn-close-form{background:#fdf0ef;color:#b91c1c;border:1px solid #f5c2be;font-weight:600;padding:6px 12px;border-radius:8px;font-size:12.5px;transition:all .15s ease;white-space:nowrap}
+.btn-close-form:hover{background:#fadbd8;border-color:#e89b96}
+.actions .btn-close-form{padding:9px 16px;font-size:14px;margin-left:auto}
 @media (prefers-color-scheme:dark){
-  .btn-save-pastel{background:rgba(46,158,91,.22);color:#86efac;border-color:rgba(134,239,172,.42);box-shadow:none}
-  .btn-save-pastel:hover:not(:disabled){background:rgba(46,158,91,.34)}
+  .btn-save{background:#2563eb;border-color:#3b82f6;color:#fff;box-shadow:0 3px 12px rgba(37,99,235,.4)}
+  .btn-save:hover:not(:disabled){background:#1d4ed8;border-color:#60a5fa}
+  .btn-excel{background:#2e9e5b;border-color:#3db96f;color:#fff}
+  .btn-excel:hover{background:#25854b}
   .btn-reset-pastel{background:rgba(148,163,184,.14);color:#cbd5e1;border-color:rgba(148,163,184,.3)}
   .btn-reset-pastel:hover{background:rgba(148,163,184,.24)}
+  .btn-close-form{background:rgba(214,69,61,.16);color:#ff9b94;border-color:rgba(214,69,61,.35)}
+  .btn-close-form:hover{background:rgba(214,69,61,.28)}
 }
 
 /* 2 nút Tab phong cách pastel nhẹ: Nhập công việc mới (đỏ pastel), Danh sách & Cập nhật (xanh pastel) */
@@ -56,9 +70,10 @@ button{cursor:pointer}
   .tabs button[data-t="list"].on{background:rgba(111,155,240,.32);color:#d7e6ff;border-color:#6f9bf0}
 }
 
-main{flex:1;width:100%;padding:14px 20px;max-width:1280px;margin:0 auto;position:relative;min-height:60vh}
+/* Chừa khoảng trống đáy để không bị Footer cố định che mất dòng cuối */
+main{flex:1;width:100%;padding:14px 20px 68px;max-width:1280px;margin:0 auto;position:relative;min-height:60vh}
 
-#loadingOverlay{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:110px;z-index:999;text-align:center}
+#loadingOverlay{position:absolute;inset:0 0 44px 0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:110px;z-index:999;text-align:center}
 .spinner{width:46px;height:46px;border:5px solid #e3e8ef;border-top:5px solid #1e4fa3;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:16px}
 @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
 #loadingOverlay h2{color:#0d47a1;margin:0 0 8px;font-size:17px;font-weight:600}
@@ -76,6 +91,7 @@ main{flex:1;width:100%;padding:14px 20px;max-width:1280px;margin:0 auto;position
 
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
 .card h3{margin:0 0 12px;font-size:15.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--tx)}
+.card-hd-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 
 /* Bố cục form gọn gàng 4 cột + chữ tiêu đề rõ nét */
 .fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 12px}
@@ -191,10 +207,18 @@ tr.row-new{animation:rowFlash 2.6s ease}
 
 .hide{display:none !important}
 
-/* Footer bản quyền */
-.site-footer{margin-top:auto;padding:13px 20px;text-align:center;font-size:12.5px;color:var(--mu);background:var(--card);border-top:1px solid var(--bd)}
+/* Footer bản quyền cố định phía cuối giao diện (hỗ trợ cả sáng/tối) */
+.site-footer{position:fixed;left:0;right:0;bottom:0;z-index:900;padding:10px 20px;text-align:center;font-size:12.5px;color:#475569;background:#ffffff;border-top:1px solid #e3e8ef;box-shadow:0 -2px 8px rgba(15,23,42,.05)}
 .site-footer .cp-sym{font-size:13.5px;margin-right:3px;vertical-align:-.5px}
-.site-footer b{color:var(--tx);font-weight:600}
+.site-footer b{color:#1d2433;font-weight:700}
+@media (prefers-color-scheme:dark){
+  .site-footer{color:#97a1b5;background:#1b2130;border-top-color:#2c3446;box-shadow:0 -2px 10px rgba(0,0,0,.35)}
+  .site-footer b{color:#e8ecf4}
+}
+@media (max-width:560px){
+  .site-footer{font-size:11.5px;padding:8px 12px}
+  main{padding-bottom:76px}
+}
 
 /* Modal chỉnh sửa & cập nhật kết quả */
 .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:2000;padding:16px}
@@ -204,8 +228,8 @@ tr.row-new{animation:rowFlash 2.6s ease}
 .modal-hd h3{margin:0;font-size:16px}
 .task-preview{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:13px}
 
-/* Toast thông báo */
-#toast{position:fixed;right:20px;bottom:20px;z-index:3000;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;color:#fff;background:#1d2433;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:translateY(10px);transition:all .22s ease;pointer-events:none}
+/* Toast thông báo (đẩy lên trên footer cố định) */
+#toast{position:fixed;right:20px;bottom:56px;z-index:3000;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;color:#fff;background:#1d2433;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transform:translateY(10px);transition:all .22s ease;pointer-events:none}
 #toast.show{opacity:1;transform:translateY(0)}
 #toast.ok{background:var(--ok)}
 #toast.err{background:var(--nd)}
@@ -227,8 +251,8 @@ tr.row-new{animation:rowFlash 2.6s ease}
   <label>Tháng <select id="month"></select></label>
   <button id="reload" title="Tải lại dữ liệu mới nhất từ Google Sheet">↻ Tải lại</button>
   <div class="tabs" id="tabs">
-    <button data-t="add" class="on">➕ Nhập công việc mới</button>
-    <button data-t="list">📋 Danh sách &amp; Cập nhật</button>
+    <button data-t="add">➕ Nhập công việc mới</button>
+    <button data-t="list" class="on">📋 Danh sách &amp; Cập nhật</button>
   </div>
 </div>
 
@@ -246,11 +270,14 @@ tr.row-new{animation:rowFlash 2.6s ease}
   <div id="alertBox" class="note hide"></div>
 
   <!-- TAB 1: NHẬP CÔNG VIỆC MỚI -->
-  <section id="add">
+  <section id="add" class="hide">
     <div class="card">
       <h3>
         <span>Thêm công việc mới vào Sổ theo dõi</span>
-        <span style="font-size:12px;font-weight:400;color:var(--mu)">Ghi trực tiếp vào tab phòng ban tương ứng (1 → 10)</span>
+        <div class="card-hd-right">
+          <span style="font-size:12px;font-weight:400;color:var(--mu)">Ghi trực tiếp vào tab phòng ban (1 → 10)</span>
+          <button type="button" id="btnCloseAddTop" class="btn-close-form" title="Đóng và quay về Danh sách &amp; Cập nhật (Esc)">✕ Đóng (Esc)</button>
+        </div>
       </h3>
       <form id="addForm">
         <div class="fgrid">
@@ -339,9 +366,10 @@ tr.row-new{animation:rowFlash 2.6s ease}
         </div>
 
         <div class="actions">
-          <button type="submit" id="btnSubmit" class="btn-save-pastel">Lưu công việc</button>
+          <button type="submit" id="btnSubmit" class="btn-save">💾 Lưu công việc</button>
           <button type="button" id="btnReset" class="btn-reset-pastel">Xóa trắng form</button>
           <span id="submitHint" style="font-size:12px;color:var(--mu)"></span>
+          <button type="button" id="btnCloseAddBot" class="btn-close-form" title="Đóng và quay về Danh sách &amp; Cập nhật (Esc)">✕ Đóng</button>
         </div>
       </form>
     </div>
@@ -352,14 +380,14 @@ tr.row-new{animation:rowFlash 2.6s ease}
     </div>
   </section>
 
-  <!-- TAB 2: DANH SÁCH & CẬP NHẬT -->
-  <section id="list" class="hide">
+  <!-- TAB 2: DANH SÁCH & CẬP NHẬT (MẶC ĐỊNH) -->
+  <section id="list">
     <div class="kpis" id="kpis"></div>
     <div class="card">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
         <select id="fltSt"><option value="">Tất cả trạng thái</option></select>
         <input id="q" placeholder="Tìm theo nội dung, văn bản, lãnh đạo, người thực hiện…" style="flex:1;min-width:220px">
-        <span id="countLbl" style="font-size:12px;color:var(--mu)"></span>
+        <button type="button" id="btnExportExcel" class="btn-excel" title="Xuất danh sách đang lọc ra file Excel">⬇ Xuất Excel</button>
       </div>
       <div class="sc"><table id="taskTbl"></table></div>
     </div>
@@ -400,7 +428,7 @@ tr.row-new{animation:rowFlash 2.6s ease}
         </div>
       </div>
       <div class="actions">
-        <button type="submit" id="btnSaveRes" class="btn-save-pastel">Lưu kết quả</button>
+        <button type="submit" id="btnSaveRes" class="btn-save">💾 Lưu kết quả</button>
         <button type="button" id="btnCancelRes" class="btn-reset-pastel">Hủy</button>
       </div>
     </form>
@@ -495,7 +523,7 @@ tr.row-new{animation:rowFlash 2.6s ease}
       </div>
 
       <div class="actions">
-        <button type="submit" id="btnSaveEdit" class="btn-save-pastel">Lưu thay đổi</button>
+        <button type="submit" id="btnSaveEdit" class="btn-save">💾 Lưu thay đổi</button>
         <button type="button" id="btnCancelEdit" class="btn-reset-pastel">Hủy</button>
       </div>
     </form>
@@ -563,6 +591,7 @@ let lastNewKey = "";
 
 const el = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const slug = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "");
 const pad2 = n => String(n).padStart(2, "0");
 const weekFromDay = d => Math.min(5, Math.ceil(d / 7));
 const getCurrentWeek = () => weekFromDay(new Date().getDate());
@@ -633,6 +662,7 @@ function hideLoading() {
 function switchTab(tabCode) {
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tabCode));
   ["add", "list"].forEach(id => el(id).classList.toggle("hide", id !== tabCode));
+  if (tabCode === "list") closeVnCal();
   updateStatus();
 }
 
@@ -680,7 +710,6 @@ let calViewMonth = new Date().getMonth();
     if (activeDpInput && (e.target === activeDpInput || e.target.closest('.dp-btn[data-for="' + activeDpInput.id + '"]'))) return;
     closeVnCal();
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeVnCal(); });
   window.addEventListener("resize", () => { if (activeDpInput && !el("vnCal").classList.contains("hide")) positionVnCal(activeDpInput); });
   window.addEventListener("scroll", () => { if (activeDpInput && !el("vnCal").classList.contains("hide")) positionVnCal(activeDpInput); }, true);
 
@@ -809,6 +838,26 @@ el("f_ng").addEventListener("datepick", () => syncMonthWeekFromDate(el("f_ng").v
 el("e_ng").addEventListener("change", () => syncMonthWeekFromDate(el("e_ng").value, "e_mo", "e_wk", false));
 el("e_ng").addEventListener("datepick", () => syncMonthWeekFromDate(el("e_ng").value, "e_mo", "e_wk", false));
 
+/* ==================== XỬ LÝ PHÍM ESC THEO THỨ TỰ ƯU TIÊN ==================== */
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (!el("vnCal").classList.contains("hide")) {
+    closeVnCal();
+    return;
+  }
+  if (!el("resultModal").classList.contains("hide")) {
+    closeResult();
+    return;
+  }
+  if (!el("editModal").classList.contains("hide")) {
+    closeEdit();
+    return;
+  }
+  if (!el("add").classList.contains("hide")) {
+    switchTab("list");
+  }
+});
+
 /* ==================== TIỆN ÍCH FILE & THÔNG BÁO ==================== */
 function readFileAsPayload(inputEl) {
   return new Promise((resolve, reject) => {
@@ -920,7 +969,6 @@ async function fetchRows(force = false, silent = false) {
     const res = await fetch(url);
     if (!res.ok) throw new Error("HTTP " + res.status);
     const j = await res.json();
-    // Chỉ cập nhật khi không có thao tác thêm/sửa/xoá xảy ra trong lúc đang tải
     if (verAtStart === dataVersion && Array.isArray(j.rows)) {
       ROWS = j.rows;
       saveLocalCache(ROWS);
@@ -964,7 +1012,8 @@ function renderDocCell(x) {
   return numHtml + linkHtml;
 }
 
-function renderList() {
+/* ==================== LỌC & XUẤT EXCEL ==================== */
+function getFilteredList() {
   const d = el("dept").value;
   const mVal = el("month").value;
   const m = mVal ? +mVal : 0;
@@ -972,12 +1021,6 @@ function renderList() {
   const q = el("q").value.trim().toLowerCase();
 
   const base = ROWS.filter(x => (!m || x.m == m) && (!d || x.d === d));
-  const counts = [0, 0, 0, 0];
-  base.forEach(x => { if (counts[x.st] !== undefined) counts[x.st]++; });
-  el("kpis").innerHTML =
-    `<div class="k" style="--c:var(--pr)"><small>${m ? "Tổng tháng " + m : "Tổng cả năm"}</small><b>${base.length}</b></div>` +
-    ST.map((x, i) => `<div class="k" style="--c:${x[1]}"><small>${x[0]}</small><b>${counts[i]}</b></div>`).join("");
-
   const rs = base
     .filter(x =>
       (s === "" || String(x.st) === s) &&
@@ -985,7 +1028,85 @@ function renderList() {
     )
     .sort((a, b) => (b.m - a.m) || (b.w - a.w) || ((b.r || 0) - (a.r || 0)));
 
-  el("countLbl").textContent = `Hiển thị ${Math.min(rs.length, 300)} / ${rs.length} công việc (Tháng 12 → Tháng 1)`;
+  return { base, rs, d, m, s };
+}
+
+function exportListExcel() {
+  const { rs, d, m, s } = getFilteredList();
+  if (!rs.length) {
+    toast("Không có dữ liệu công việc phù hợp để xuất Excel!", "err");
+    return;
+  }
+
+  const deptLabel = d || "Toan_phuong";
+  const moLabel = m ? `T${m}_2026` : "Tat_ca_thang_2026";
+  const stLabel = s === "" ? "Tat_ca_trang_thai" : ST[+s][0];
+  const fileBase = `Cong_viec_${slug(deptLabel)}_${moLabel}_${slug(stLabel)}`;
+
+  const header = [
+    "STT", "Phòng ban", "Ngày giao", "Tháng", "Tuần",
+    "Nội dung / Nhiệm vụ", "Văn bản / Chỉ đạo", "Link văn bản",
+    "Nguồn giao việc", "Loại luồng", "Lãnh đạo phụ trách",
+    "Hạn hoàn thành", "Trạng thái", "Tiến độ / Kết quả",
+    "Lý do chưa hoàn thành", "Người thực hiện / Ghi chú"
+  ];
+  const cleanDoc = v => {
+    const t = String(v || "").trim();
+    return (t === "#ERROR!" || t === "#REF!" || t === "#VALUE!") ? "" : t;
+  };
+  const aoa = [
+    header,
+    ...rs.map((x, i) => [
+      i + 1,
+      x.d || "",
+      x.ng || "",
+      "Tháng " + x.m,
+      "Tuần " + x.w,
+      x.tx || "",
+      cleanDoc(x.doc),
+      x.docUrl || "",
+      x.src || "",
+      flowLabel(x.fl),
+      x.lead || "",
+      x.due || "",
+      ST[x.st] ? ST[x.st][0] : "",
+      x.kq || "",
+      x.ly || "",
+      x.gc || ""
+    ])
+  ];
+
+  if (typeof XLSX !== "undefined") {
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!cols"] = [
+      { wch: 5 }, { wch: 18 }, { wch: 12 }, { wch: 9 }, { wch: 8 },
+      { wch: 44 }, { wch: 28 }, { wch: 32 },
+      { wch: 18 }, { wch: 14 }, { wch: 20 },
+      { wch: 13 }, { wch: 20 }, { wch: 28 },
+      { wch: 24 }, { wch: 20 }
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "DanhSachCongViec");
+    XLSX.writeFile(wb, fileBase + ".xlsx");
+    toast(`Đã xuất ${rs.length} công việc ra file Excel ✓`, "ok");
+  } else {
+    const csv = "\uFEFF" + aoa.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = fileBase + ".csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast(`Đã xuất ${rs.length} công việc ra file CSV (mở bằng Excel) ✓`, "ok");
+  }
+}
+
+function renderList() {
+  const { base, rs, m } = getFilteredList();
+  const counts = [0, 0, 0, 0];
+  base.forEach(x => { if (counts[x.st] !== undefined) counts[x.st]++; });
+  el("kpis").innerHTML =
+    `<div class="k" style="--c:var(--pr)"><small>${m ? "Tổng tháng " + m : "Tổng cả năm"}</small><b>${base.length}</b></div>` +
+    ST.map((x, i) => `<div class="k" style="--c:${x[1]}"><small>${x[0]}</small><b>${counts[i]}</b></div>`).join("");
 
   el("taskTbl").innerHTML =
     `<thead><tr><th>Phòng ban</th><th class="c">Tháng/Tuần</th><th>Nội dung / Nhiệm vụ</th><th>Văn bản</th><th>Lãnh đạo</th><th class="c">Ngày giao</th><th class="c">Hạn</th><th>Trạng thái</th><th class="c">Kết quả</th></tr></thead><tbody>` +
@@ -1141,7 +1262,7 @@ el("addForm").onsubmit = async e => {
     toast("Lưu thất bại!", "err");
   } finally {
     btn.disabled = false;
-    btn.textContent = "Lưu công việc";
+    btn.textContent = "💾 Lưu công việc";
   }
 };
 
@@ -1153,6 +1274,9 @@ el("btnReset").onclick = () => {
   if (el("dept").value) el("f_dept").value = el("dept").value;
   el("f_file").onchange();
 };
+
+el("btnCloseAddTop").onclick = () => switchTab("list");
+el("btnCloseAddBot").onclick = () => switchTab("list");
 
 async function quickStatus(sel) {
   const dept = sel.dataset.dept;
@@ -1233,7 +1357,7 @@ el("resultForm").onsubmit = async e => {
     toast("Cập nhật kết quả thất bại!", "err");
   } finally {
     btn.disabled = false;
-    btn.textContent = "Lưu kết quả";
+    btn.textContent = "💾 Lưu kết quả";
   }
 };
 
@@ -1331,7 +1455,7 @@ el("editForm").onsubmit = async e => {
     toast("Cập nhật thất bại!", "err");
   } finally {
     btn.disabled = false;
-    btn.textContent = "Lưu thay đổi";
+    btn.textContent = "💾 Lưu thay đổi";
   }
 };
 
@@ -1350,14 +1474,12 @@ async function deleteRow(dept, row, btnEl) {
     await postAction({ action: "delete", dept, row });
     dataVersion++;
 
-    // Cập nhật ngay danh sách trong bộ nhớ & dịch chỉ số dòng phía dưới lên 1 (không cần gọi lại fetchRows!)
     ROWS = ROWS.filter(x => !(x.d === dept && x.r === row));
     ROWS.forEach(x => { if (x.d === dept && x.r > row) x.r--; });
     RECENT = RECENT.filter(x => !(x.d === dept && x.r === row));
     RECENT.forEach(x => { if (x.d === dept && x.r > row) x.r--; });
     saveLocalCache(ROWS);
 
-    // Chuyển về danh sách công việc của đúng phòng đó
     el("dept").value = dept;
     el("f_dept").value = dept;
     renderRecent();
@@ -1388,6 +1510,7 @@ function init() {
   };
   el("fltSt").onchange = renderList;
   el("q").oninput = renderList;
+  el("btnExportExcel").onclick = exportListExcel;
   el("reload").onclick = () => fetchRows(true, false);
 
   el("tabs").onclick = e => {
@@ -1396,7 +1519,10 @@ function init() {
     switchTab(t);
   };
 
-  // Nếu có cache trên trình duyệt thì hiển thị tức thì (< 0.1s) rồi đồng bộ ngầm
+  // Mặc định mở tab Danh sách & Cập nhật
+  switchTab("list");
+
+  // Nếu có cache trên trình duyệt thì hiển thị tức thì rồi đồng bộ ngầm
   const cached = readLocalCache();
   if (cached) {
     ROWS = cached;
