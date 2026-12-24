@@ -176,8 +176,8 @@ main{flex:1;width:100%;padding:14px 20px 68px;max-width:1280px;margin:0 auto;pos
 .fg input,.fg select,.fg textarea{width:100%}
 .fg .auto-hint{font-size:11px;font-weight:500;color:var(--pr);margin-left:4px}
 
-/* Nút/cảnh báo nhỏ cho yêu cầu bắt buộc khi hoàn thành */
-.req-note{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:12.5px;background:#fff7e0;color:#7a4b00;border:1px solid #f3d68b}
+/* Cảnh báo nhỏ cho yêu cầu bắt buộc khi hoàn thành */
+.req-note{margin-top:8px;margin-bottom:10px;padding:8px 12px;border-radius:8px;font-size:12.5px;background:#fff7e0;color:#7a4b00;border:1px solid #f3d68b}
 @media (prefers-color-scheme:dark){
   .req-note{background:rgba(245,158,11,.14);color:#fde68a;border-color:rgba(251,191,36,.35)}
 }
@@ -246,10 +246,14 @@ tr.row-deleting{opacity:.42;pointer-events:none;background:#fdf2f2}
 tr.row-new{animation:rowFlash 2.6s ease}
 @keyframes rowFlash{0%{background:#d4f4e0}70%{background:#eefbf3}100%{background:transparent}}
 
-/* Nổi bật dòng KQ: ... */
-.kq-note{display:inline-block;margin-top:4px;padding:2px 7px;border-radius:5px;font-size:11.5px;font-weight:600;color:#146c3a;background:#e8f7ee;border:1px solid #c2e8d1;line-height:1.35}
+/* Nổi bật dòng KQ: ... & link văn bản đã thực hiện */
+.kq-wrap{margin-top:4px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.kq-note{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11.5px;font-weight:600;color:#146c3a;background:#e8f7ee;border:1px solid #c2e8d1;line-height:1.35}
+.kq-file{display:inline-block;font-size:11.5px;font-weight:600;color:#146c3a;text-decoration:none}
+.kq-file:hover{text-decoration:underline}
 @media (prefers-color-scheme:dark){
   .kq-note{color:#7ee8a9;background:rgba(46,158,91,.18);border-color:rgba(46,158,91,.38)}
+  .kq-file{color:#7ee8a9}
 }
 
 /* Cột Văn bản: số văn bản ở trên, chữ Xem văn bản ở dưới */
@@ -318,7 +322,7 @@ tr.row-new{animation:rowFlash 2.6s ease}
     <p>Cập nhật nhanh chóng, thuận tiện và tăng tính bảo mật thông tin</p>
   </div>
   <div class="hd-actions">
-    <a class="lnk" href="https://dongngacbaocao.congviec.cloud" target="_blank" rel="noopener">↗ Báo cáo tổng hợp</a>
+    <a class="lnk" href="https://prnetsystem-ctrl.github.io/dongngac/" target="_blank" rel="noopener">↗ Báo cáo tổng hợp</a>
     <button type="button" id="btnAuth" class="auth-btn" title="Đăng nhập tài khoản quản trị">🔒 Đăng nhập Admin</button>
   </div>
 </header>
@@ -387,7 +391,7 @@ tr.row-new{animation:rowFlash 2.6s ease}
             <input id="f_doc" placeholder="VD: Công văn số 123/UBND-VP ngày…">
           </div>
           <div class="fg span2">
-            <label>📎 Tải văn bản đính kèm</label>
+            <label>📎 Tải văn bản giao việc</label>
             <div class="file-box">
               <input id="f_file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip,.rar">
               <button type="button" id="btnClearFile" class="btn-sm hide" title="Bỏ tệp đã chọn">✕</button>
@@ -495,7 +499,7 @@ tr.row-new{animation:rowFlash 2.6s ease}
   </div>
 </div>
 
-<!-- MODAL CẬP NHẬT NHANH KẾT QUẢ -->
+<!-- MODAL CẬP NHẬT NHANH KẾT QUẢ (LƯU RIÊNG VÀO CỘT O, KHÔNG ĐÈ VĂN BẢN GIAO VIỆC Ở CỘT H) -->
 <div id="resultModal" class="modal-bg hide">
   <div class="modal sm">
     <div class="modal-hd">
@@ -503,7 +507,7 @@ tr.row-new{animation:rowFlash 2.6s ease}
       <button type="button" id="closeResModal" class="btn-sm">✕ Đóng</button>
     </div>
     <div id="resPreview" class="task-preview"></div>
-    <div id="resReqNote" class="req-note hide">Khi chuyển sang <b>Hoàn thành</b> hoặc <b>Hoàn thành quá hạn</b>, bắt buộc nhập <b>Tiến độ / Kết quả thực hiện</b> hoặc bổ sung <b>Văn bản đã triển khai mới / tải tệp đính kèm</b>.</div>
+    <div id="resReqNote" class="req-note hide">Khi chuyển sang <b>Hoàn thành</b> hoặc <b>Hoàn thành quá hạn</b>, bắt buộc nhập <b>Tiến độ / Kết quả thực hiện</b> hoặc bổ sung <b>Số văn bản đã thực hiện / tải tệp văn bản đã thực hiện</b>.</div>
     <form id="resultForm">
       <input type="hidden" id="r_dept">
       <input type="hidden" id="r_row">
@@ -517,11 +521,11 @@ tr.row-new{animation:rowFlash 2.6s ease}
           <input id="r_gc" placeholder="Cán bộ thực hiện…">
         </div>
         <div class="fg span2">
-          <label>Văn bản đã triển khai <span class="col-tag">(Cột H)</span></label>
-          <input id="r_doc" placeholder="Số văn bản / báo cáo đã triển khai…">
+          <label>Số văn bản đã thực hiện <span class="col-tag">(lưu Cột O)</span></label>
+          <input id="r_kqdoc" placeholder="VD: BC số 45/BC-UBND ngày…">
         </div>
         <div class="fg span2">
-          <label>📎 Tải văn bản đã thực hiện</label>
+          <label>📎 Tải văn bản đã thực hiện <span class="col-tag">(lưu riêng Cột O)</span></label>
           <div class="file-box">
             <input id="r_file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip,.rar">
             <span id="r_fileInfo" class="file-hint">Tùy chọn</span>
@@ -581,7 +585,7 @@ tr.row-new{animation:rowFlash 2.6s ease}
           <input id="e_doc">
         </div>
         <div class="fg span2">
-          <label>📎 Tải văn bản đính kèm</label>
+          <label>📎 Tải văn bản giao việc</label>
           <div class="file-box">
             <input id="e_file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.zip,.rar">
             <span id="e_fileInfo" class="file-hint">Tùy chọn</span>
@@ -660,10 +664,10 @@ const SHEET_ID = "1RvTSYb_6jv9vCVjSKv_NrQ3eBeX0cwpVy76eZhPeqlY";
 const API_URL  = "https://script.google.com/macros/s/AKfycbx2znqxcdguovjDAg8OLYjdO7lCNXbOqFjTOq8JnCzEQPfzfr88DEDZbb1MBDQePoneqg/exec";
 const MAX_FILE_MB = 15;
 const CURRENT_YEAR = new Date().getFullYear();
-const LOCAL_CACHE_KEY = "dongngac_input_cache_v3";
+const LOCAL_CACHE_KEY = "dongngac_input_cache_v4";
 const LOCAL_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 giờ hiển thị tức thì, luôn đồng bộ ngầm bản mới nhất
 
-/* ===== TÀI KHOẢN QUẢN TRỊ ADMIN (SHA-256 + salt, đồng bộ với claude.gs) ===== */
+/* ===== TÀI KHOẢN QUẢN TRỊ ADMIN (SHA-256 + salt, đồng bộ với code.gs) ===== */
 const ADMIN_SESSION_KEY = "dongngac_admin_auth_v1";
 const AUTH_SALT = "dongngac_ubnd_2026_salt_v1:";
 const ADMIN_USER_HASH = "2b6988af29168816671de3fd2e388f2dc8ceeaab3acbed3d4f708e929e8e1ab5";
@@ -728,10 +732,11 @@ function cleanDocText(v) {
   const t = String(v || "").trim();
   return (t === "#ERROR!" || t === "#REF!" || t === "#VALUE!") ? "" : t;
 }
-function hasCompletionEvidence({ kq, doc, docUrl, hasNewFile }) {
+function hasCompletionEvidence({ kq, doc, docUrl, kqUrl, hasNewFile }) {
   if (String(kq || "").trim()) return true;
   if (cleanDocText(doc)) return true;
   if (String(docUrl || "").trim()) return true;
+  if (String(kqUrl || "").trim()) return true;
   if (hasNewFile) return true;
   return false;
 }
@@ -1249,7 +1254,7 @@ async function fetchFastCSVPreview() {
           r: i + 1, d: dept, ng, yr, m: +moM[1], w, st, tx,
           doc: cleanDocText(r[7]), src: normSrcFast(r[8]), fl: normFlowFast(r[9]),
           lead: String(r[11] || "").trim(), due,
-          kq: String(r[14] || "").trim(), ly: String(r[16] || "").trim(), gc: String(r[17] || "").trim()
+          kq: cleanDocText(r[14]), ly: String(r[16] || "").trim(), gc: String(r[17] || "").trim()
         });
       });
     } catch (e) {}
@@ -1269,7 +1274,6 @@ async function fetchRows(force = false, silent = false) {
     showAlert("");
   }
 
-  // Lần đầu chưa có cache: đọc nhanh song song 10 tab CSV (~1-2 giây) để hiển thị ngay trong lúc chờ Apps Script
   if (!silent && !force) {
     fetchFastCSVPreview().then(fastRows => {
       if (fastRows.length && verAtStart === dataVersion && !ROWS.length) {
@@ -1328,9 +1332,20 @@ function renderDocCell(x) {
   const cd = cleanDocText(x.doc);
   const numHtml = cd ? `<div class="doc-num">${esc(cd)}</div>` : "";
   const linkHtml = x.docUrl
-    ? `<a class="doc-view" href="${esc(x.docUrl)}" target="_blank" rel="noopener" title="Mở tệp văn bản trên Google Drive">📎 Xem văn bản</a>`
+    ? `<a class="doc-view" href="${esc(x.docUrl)}" target="_blank" rel="noopener" title="Mở tệp văn bản giao việc trên Google Drive">📎 Xem văn bản</a>`
     : "";
   return numHtml + linkHtml;
+}
+
+function renderKqBlock(x) {
+  const kqText = cleanDocText(x.kq);
+  const hasUrl = !!String(x.kqUrl || "").trim();
+  if (!kqText && !hasUrl) return "";
+  const noteHtml = kqText ? `<span class="kq-note">KQ: ${esc(kqText)}</span>` : "";
+  const fileHtml = hasUrl
+    ? `<a class="kq-file" href="${esc(x.kqUrl)}" target="_blank" rel="noopener" title="Mở tệp văn bản đã thực hiện trên Google Drive">📎 Xem văn bản đã thực hiện</a>`
+    : "";
+  return `<div class="kq-wrap">${noteHtml}${fileHtml}</div>`;
 }
 
 /* ==================== LỌC (CHỈ NĂM HIỆN TẠI THEO THỜI GIAN THỰC) & XUẤT EXCEL ==================== */
@@ -1349,7 +1364,7 @@ function getFilteredList() {
   const rs = base
     .filter(x =>
       (s === "" || String(x.st) === s) &&
-      (!q || ((x.tx||"") + " " + (x.doc||"") + " " + (x.lead||"") + " " + (x.gc||"")).toLowerCase().includes(q))
+      (!q || ((x.tx||"") + " " + (x.doc||"") + " " + (x.lead||"") + " " + (x.gc||"") + " " + (x.kq||"")).toLowerCase().includes(q))
     )
     .sort((a, b) => (b.m - a.m) || (b.w - a.w) || ((b.r || 0) - (a.r || 0)));
 
@@ -1370,10 +1385,10 @@ function exportListExcel() {
 
   const header = [
     "STT", "Phòng ban", "Ngày giao", "Tháng", "Tuần",
-    "Nội dung / Nhiệm vụ", "Văn bản / Chỉ đạo", "Link văn bản",
+    "Nội dung / Nhiệm vụ", "Văn bản / Chỉ đạo", "Link văn bản giao việc",
     "Nguồn giao việc", "Loại luồng", "Lãnh đạo phụ trách",
     "Hạn hoàn thành", "Trạng thái", "Tiến độ / Kết quả",
-    "Lý do chưa hoàn thành", "Người thực hiện / Ghi chú"
+    "Link văn bản đã thực hiện", "Lý do chưa hoàn thành", "Người thực hiện / Ghi chú"
   ];
   const aoa = [
     header,
@@ -1391,7 +1406,8 @@ function exportListExcel() {
       x.lead || "",
       x.due || "",
       ST[x.st] ? ST[x.st][0] : "",
-      x.kq || "",
+      cleanDocText(x.kq),
+      x.kqUrl || "",
       x.ly || "",
       x.gc || ""
     ])
@@ -1404,7 +1420,7 @@ function exportListExcel() {
       { wch: 44 }, { wch: 28 }, { wch: 32 },
       { wch: 18 }, { wch: 14 }, { wch: 20 },
       { wch: 13 }, { wch: 20 }, { wch: 28 },
-      { wch: 24 }, { wch: 20 }
+      { wch: 32 }, { wch: 24 }, { wch: 20 }
     ];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "DanhSachCongViec");
@@ -1442,7 +1458,7 @@ function renderList() {
       <tr data-key="${esc(rKey)}"${cls}>
         <td><b>${esc(x.d)}</b></td>
         <td class="c"><b>T${x.m}</b>/Tuần ${x.w}</td>
-        <td>${esc(x.tx)}${x.kq ? `<div><span class="kq-note">KQ: ${esc(x.kq)}</span></div>` : ""}</td>
+        <td>${esc(x.tx)}${renderKqBlock(x)}</td>
         <td class="doc">${renderDocCell(x)}</td>
         <td>${esc(x.lead || "")}</td>
         <td class="c">${esc(x.ng || "")}</td>
@@ -1561,7 +1577,7 @@ el("addForm").onsubmit = async e => {
     const newItem = {
       r: res.row, d: dept, ng, yr, m, w, st, tx,
       doc: finalDoc, docUrl: res.fileUrl || "",
-      src, fl: flowCode(flow), lead, due, kq, ly, gc
+      src, fl: flowCode(flow), lead, due, kq, kqUrl: "", ly, gc
     };
     ROWS.push(newItem);
     RECENT.unshift(newItem);
@@ -1617,7 +1633,7 @@ el("btnReset").onclick = () => {
 el("btnCloseAddTop").onclick = () => switchTab("list");
 el("btnCloseAddBot").onclick = () => switchTab("list");
 
-/* ==================== ĐỔI TRẠNG THÁI NHANH (LUÔN BẮT BUỘC CẬP NHẬT KQ / VĂN BẢN MỚI KHI HOÀN THÀNH) ==================== */
+/* ==================== ĐỔI TRẠNG THÁI NHANH (LUÔN BẮT BUỘC CẬP NHẬT KQ / VĂN BẢN THỰC HIỆN KHI HOÀN THÀNH) ==================== */
 async function quickStatus(sel) {
   const dept = sel.dataset.dept;
   const row = +sel.dataset.row;
@@ -1625,11 +1641,10 @@ async function quickStatus(sel) {
   const item = ROWS.find(x => x.d === dept && x.r === row);
   const oldSt = item ? item.st : 0;
 
-  // Chặn mọi trường hợp chuyển thẳng sang Hoàn thành / Hoàn thành quá hạn trên cột Trạng thái (kể cả khách lẫn Admin)
   if (isCompleteStatus(newSt) && !isCompleteStatus(oldSt)) {
     sel.value = String(oldSt);
     openResult(dept, row, newSt);
-    toast("Vui lòng cập nhật Tiến độ / Kết quả thực hiện hoặc bổ sung văn bản đã triển khai để Hoàn thành!", "info");
+    toast("Vui lòng cập nhật Tiến độ / Kết quả thực hiện hoặc tải văn bản đã thực hiện để Hoàn thành!", "info");
     return;
   }
 
@@ -1651,19 +1666,20 @@ async function quickStatus(sel) {
   }
 }
 
-/* ==================== MODAL CẬP NHẬT KẾT QUẢ ==================== */
+/* ==================== MODAL CẬP NHẬT KẾT QUẢ (LƯU RIÊNG VÀO CỘT O, GIỮ NGUYÊN CỘT H) ==================== */
 function openResult(dept, row, forcedSt) {
   const item = ROWS.find(x => x.d === dept && x.r === row);
   if (!item) return;
   el("resTitle").textContent = `Cập nhật kết quả – ${dept}`;
-  el("resPreview").innerHTML = `<b>T${item.m}/Tuần ${item.w}:</b> ${esc(item.tx)}${item.ng ? `<br><span style="color:var(--mu)">Ngày giao: ${esc(item.ng)}</span>` : ""}${item.due ? ` · <span style="color:var(--mu)">Hạn: ${esc(item.due)}</span>` : ""}`;
+  const docInfo = cleanDocText(item.doc) ? ` · <span style="color:var(--mu)">VB giao: ${esc(cleanDocText(item.doc))}</span>` : "";
+  el("resPreview").innerHTML = `<b>T${item.m}/Tuần ${item.w}:</b> ${esc(item.tx)}${item.ng ? `<br><span style="color:var(--mu)">Ngày giao: ${esc(item.ng)}</span>` : ""}${item.due ? ` · <span style="color:var(--mu)">Hạn: ${esc(item.due)}</span>` : ""}${docInfo}`;
   el("r_dept").value = dept;
   el("r_row").value = row;
   el("r_st").value = (forcedSt !== undefined) ? String(forcedSt) : String(item.st);
-  el("r_doc").value = cleanDocText(item.doc);
+  el("r_kqdoc").value = "";
   el("r_file").value = "";
-  el("r_fileInfo").textContent = item.docUrl ? "Có tệp" : "Tùy chọn";
-  el("r_kq").value = item.kq || "";
+  el("r_fileInfo").textContent = item.kqUrl ? "Đã có tệp KQ" : "Tùy chọn";
+  el("r_kq").value = cleanDocText(item.kq);
   el("r_gc").value = item.gc || "";
   toggleResReqNote();
   el("resultModal").classList.remove("hide");
@@ -1685,17 +1701,14 @@ el("resultForm").onsubmit = async e => {
   const row = +el("r_row").value;
   const st = +el("r_st").value;
   const kq = el("r_kq").value.trim();
+  const kqDoc = el("r_kqdoc").value.trim();
   const gc = el("r_gc").value.trim();
-  const doc = el("r_doc").value.trim();
   const hasNewFile = !!(el("r_file").files && el("r_file").files[0]);
   const item = ROWS.find(x => x.d === dept && x.r === row);
+  const hasOldKqUrl = !!(item && String(item.kqUrl || "").trim());
 
-  const origDoc = item ? cleanDocText(item.doc) : "";
-  const isNewDoc = doc !== "" && doc !== origDoc;
-  const hasNewKq = kq !== "";
-
-  if (isCompleteStatus(st) && !hasNewKq && !isNewDoc && !hasNewFile) {
-    toast("Bắt buộc nhập Tiến độ / Kết quả thực hiện hoặc bổ sung văn bản đã triển khai mới / tải tệp đính kèm!", "err");
+  if (isCompleteStatus(st) && !kq && !kqDoc && !hasNewFile && !hasOldKqUrl) {
+    toast("Bắt buộc nhập Tiến độ / Kết quả thực hiện hoặc bổ sung văn bản đã thực hiện / tải tệp đính kèm!", "err");
     el("resReqNote").classList.remove("hide");
     el("r_kq").focus();
     return;
@@ -1708,22 +1721,22 @@ el("resultForm").onsubmit = async e => {
     const filePayload = await readFileAsPayload(el("r_file"));
     if (filePayload) setSaveBtnState(btn, true, "Đang tải văn bản & lưu…");
 
-    // Luôn dùng action "result" (đã hỗ trợ doc + file trên Apps Script) để cả khách lẫn Admin đều lưu được kết quả
     const res = await postAction({
       action: "result",
       dept, row,
       stText: ST[st][0],
       kq,
-      doc,
+      kqDoc,
       gc,
       file: filePayload
     });
     dataVersion++;
     if (item) {
       Object.assign(item, {
-        st, kq, gc,
-        doc: doc || (res && res.fileName) || item.doc || "",
-        docUrl: (res && res.fileUrl) || item.docUrl || ""
+        st,
+        kq: (res && res.kqText !== undefined) ? res.kqText : kq,
+        kqUrl: (res && res.kqUrl) || item.kqUrl || "",
+        gc
       });
     }
     saveLocalCache(ROWS);
@@ -1765,7 +1778,7 @@ function openEdit(dept, row) {
   el("e_flow").value = flowLabel(item.fl);
   el("e_lead").value = item.lead || "";
   el("e_due").value = normalizeVnDateDisplay(item.due);
-  el("e_kq").value = item.kq || "";
+  el("e_kq").value = cleanDocText(item.kq);
   el("e_ly").value = item.ly || "";
   el("e_gc").value = item.gc || "";
   el("e_file").value = "";
@@ -1796,8 +1809,9 @@ el("editForm").onsubmit = async e => {
   const item = ROWS.find(x => x.d === dept && x.r === row);
   const origDoc = item ? cleanDocText(item.doc) : "";
   const isNewDoc = doc !== "" && doc !== origDoc;
+  const hasOldKqUrl = !!(item && String(item.kqUrl || "").trim());
 
-  if (isCompleteStatus(st) && (!item || !isCompleteStatus(item.st)) && !kq && !isNewDoc && !hasNewFile) {
+  if (isCompleteStatus(st) && (!item || !isCompleteStatus(item.st)) && !kq && !isNewDoc && !hasNewFile && !hasOldKqUrl) {
     toast("Khi chọn Hoàn thành, bắt buộc nhập Tiến độ / Kết quả hoặc bổ sung văn bản đã triển khai!", "err");
     el("e_kq").focus();
     return;
@@ -1835,6 +1849,7 @@ el("editForm").onsubmit = async e => {
         ng, yr: updatedYr, m, w, st, tx,
         doc: doc || res.fileName || item.doc || "",
         docUrl: res.fileUrl || item.docUrl || "",
+        kqUrl: (res && res.kqUrl) || item.kqUrl || "",
         src, fl: flowCode(flow), lead, due, kq, ly, gc
       });
     }
